@@ -27,9 +27,20 @@ def create_app():
     # Enable CORS for all routes and localhost frontends
     CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
-    # Initialize database tables
+    # Initialize database tables and auto-seed on fresh cloud deployments
     with app.app_context():
         init_db()
+        if os.getenv("AUTO_SEED", "true").lower() == "true":
+            from backend.database import SessionLocal
+            from backend.models import User
+            db = SessionLocal()
+            try:
+                has_users = db.query(User).first() is not None
+            finally:
+                SessionLocal.remove()
+            if not has_users:
+                from backend.seed_data import seed_database
+                seed_database()
 
     # Register blueprints
     app.register_blueprint(auth_bp)
