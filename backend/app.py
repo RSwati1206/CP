@@ -4,7 +4,7 @@ import sys
 # Ensure repository root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from backend.config import Config
 from backend.database import init_db
@@ -18,8 +18,10 @@ from backend.api import (
     admin_bp
 )
 
+FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'frontend', 'dist'))
+
 def create_app():
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=None)
     app.config.from_object(Config)
 
     # Enable CORS for all routes and localhost frontends
@@ -47,6 +49,21 @@ def create_app():
             "database": "PostgreSQL (compatible / configured with SQLite fallback)"
         }), 200
 
+    # Serve built React frontend (enables single-origin sharing & tunnels)
+    @app.route('/', defaults={'path': ''})
+    @app.route('/<path:path>')
+    def serve_frontend(path):
+        if path.startswith('api/') or path == 'api':
+            return jsonify({"error": "Resource not found"}), 404
+        if os.path.isdir(FRONTEND_DIST):
+            target = os.path.join(FRONTEND_DIST, path)
+            if path and os.path.isfile(target):
+                return send_from_directory(FRONTEND_DIST, path)
+            index_file = os.path.join(FRONTEND_DIST, 'index.html')
+            if os.path.isfile(index_file):
+                return send_from_directory(FRONTEND_DIST, 'index.html')
+        return jsonify({"error": "Frontend build not found. Run npm run build in frontend/."}), 404
+
     @app.errorhandler(404)
     def not_found(e):
         return jsonify({"error": "Resource not found"}), 404
@@ -60,5 +77,6 @@ def create_app():
 if __name__ == '__main__':
     app = create_app()
     port = int(os.getenv("PORT", 5000))
+    debug = os.getenv("FLASK_DEBUG", "false").lower() == "true"
     print(f"Starting Local Business Portal API on http://127.0.0.1:{port}")
-    app.run(host="0.0.0.0", port=port, debug=True)
+    app.run(host="0.0.0.0", port=port, debug=debug)
