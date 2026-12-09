@@ -3,13 +3,10 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LeafletMap from '../components/LeafletMap';
+import StreetViewPanel from '../components/StreetViewPanel';
 import DealBadge from '../components/DealBadge';
-import {
-  fetchOsrmDirections,
-  getCurrentBrowserLocation,
-  getGoogleMapsJourneyUrl,
-  resolveStreetView
-} from '../utils/mapLinks';
+import { useLiveLocation } from '../hooks/useLiveLocation';
+import { getGoogleMapsJourneyUrl } from '../utils/mapLinks';
 import { 
   Star, 
   MapPin, 
@@ -55,49 +52,87 @@ export default function BusinessDetail() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
 
-  // Map directions & Street View state (free OSRM + geolocation)
-  const [userOrigin, setUserOrigin] = useState(null);
+  // Live GPS + Route + Google Street View state
+  const {
+    coords: liveCoords,
+    address: liveAddress,
+    status: gpsStatus,
+    error: gpsError,
+    refreshLocation
+  } = useLiveLocation({ autoStart: true });
+
+  const [travelMode, setTravelMode] = useState('driving');
   const [directionsRoute, setDirectionsRoute] = useState(null);
   const [directionsLoading, setDirectionsLoading] = useState(false);
   const [directionsError, setDirectionsError] = useState('');
+  const [showStreetView, setShowStreetView] = useState(false);
   const [streetViewInfo, setStreetViewInfo] = useState(null);
-  const [streetViewError, setStreetViewError] = useState('');
+  const [streetViewLoading, setStreetViewLoading] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    setStreetViewInfo(null);
-    setStreetViewError('');
-    if (business?.latitude && business?.longitude) {
-      resolveStreetView(business.latitude, business.longitude).then((info) => {
-        if (!active) return;
-        setStreetViewInfo(info);
-      });
-    }
-    return () => {
-      active = false;
-    };
-  }, [business?.id, business?.latitude, business?.longitude]);
-
-  const handleShowDirections = async () => {
+  const loadDirections = async (modeToUse = travelMode, forceRefresh = false) => {
     if (!business) return;
-    if (directionsRoute) {
+    if (directionsRoute && !forceRefresh) {
       setDirectionsRoute(null);
       setDirectionsError('');
+      return;
+    }
+    if (!liveCoords) {
+      refreshLocation();
+      setDirectionsError(gpsError || 'Enable browser location permission so directions start from your actual GPS coordinates.');
       return;
     }
     setDirectionsLoading(true);
     setDirectionsError('');
     try {
-      const origin = await getCurrentBrowserLocation();
-      setUserOrigin(origin);
-      const route = await fetchOsrmDirections(origin.lat, origin.lng, business.latitude, business.longitude);
-      setDirectionsRoute({ ...route, isLiveGps: origin.isLiveGps });
+      const route = await api.getDirections({
+        originLat: liveCoords.lat,
+        originLng: liveCoords.lng,
+        destLat: business.latitude,
+        destLng: business.longitude,
+        mode: modeToUse,
+      });
+      setDirectionsRoute({
+        distanceKm: route.distance_km,
+        durationMin: route.duration_min,
+        mode: route.mode,
+        coordinates: route.coordinates,
+        provider: route.provider,
+      });
+      setShowStreetView(false);
     } catch (err) {
       setDirectionsError(err.message || 'Could not calculate live route');
     } finally {
       setDirectionsLoading(false);
     }
   };
+
+  const handleShowStreetView = async () => {
+    if (!business) return;
+    if (showStreetView) {
+      setShowStreetView(false);
+      return;
+    }
+    setShowStreetView(true);
+    setStreetViewLoading(true);
+    try {
+      const info = await api.getStreetView(business.latitude, business.longitude);
+      setStreetViewInfo(info);
+    } catch (err) {
+      setStreetViewInfo({
+        configured: true,
+        available: false,
+        message: err.message || 'Street View is not available for this location.',
+      });
+    } finally {
+      setStreetViewLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    setDirectionsRoute(null);
+    setShowStreetView(false);
+    setStreetViewInfo(null);
+  }, [business?.id]);
 
   const fetchDetail = async () => {
     setLoading(true);
@@ -574,28 +609,56 @@ export default function BusinessDetail() {
               <span className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-teal-500 dark:text-teal-400" /> Location Pin
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-teal-300/80 font-medium">{business.city}</span>
+              <span className="text-[10px] font-semibold text-teal-600 dark:text-teal-300/90">
+                {business.location_verified ? 'Verified Coordinates' : business.city}
+              </span>
             </div>
 
-            <LeafletMap
-              businesses={[business]}
-              centerCoords={userOrigin || { lat: business.latitude, lng: business.longitude }}
-              zoom={14}
-              routeCoords={directionsRoute?.coordinates || null}
-              className="h-56 w-full rounded-2xl border border-slate-200 dark:border-slate-700/80"
-            />
+            {showStreetView ? (
+              <StreetViewPanel
+                streetView={streetViewInfo}
+                loading={streetViewLoading}
+                businessName={business.name}
+                onClose={() => setShowStreetView(false)}
+                className="h-56 w-full rounded-2xl"
+              />
+            ) : (
+              <LeafletMap
+                businesses={[business]}
+                userCoords={liveCoords}
+                userAddress={liveAddress}
+                centerCoords={{ lat: business.latitude, lng: business.longitude }}
+                zoom={15}
+                routeCoords={directionsRoute?.coordinates || null}
+                className="h-56 w-full rounded-2xl border border-slate-200 dark:border-slate-700/80"
+              />
+            )}
 
             <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug">
               {business.address}
             </p>
 
+            {/* Live GPS status indicator */}
+            {gpsStatus === 'active' && liveCoords ? (
+              <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium truncate">
+                Your GPS: {liveAddress || `${liveCoords.lat.toFixed(5)}, ${liveCoords.lng.toFixed(5)}`}
+              </p>
+            ) : (
+              <div className="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/40 text-[10px] text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2">
+                <span>{gpsError || 'Enable location access for live directions from your position.'}</span>
+                <button type="button" onClick={refreshLocation} className="underline font-bold shrink-0 cursor-pointer">
+                  Retry
+                </button>
+              </div>
+            )}
+
             {directionsRoute && (
               <div className="px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-500/40 text-xs flex items-center justify-between">
-                <span className="font-bold text-teal-800 dark:text-teal-300">
-                  Route: {directionsRoute.distanceKm} km (~{directionsRoute.durationMin} min drive)
+                <span className="font-bold text-teal-800 dark:text-teal-300 capitalize">
+                  {directionsRoute.mode}: {directionsRoute.distanceKm} km (~{directionsRoute.durationMin} min)
                 </span>
                 <span className="text-[10px] text-teal-600 dark:text-teal-400 font-medium">
-                  {directionsRoute.isLiveGps ? 'From Your GPS' : 'From RR Nagar Center'}
+                  From Live GPS
                 </span>
               </div>
             )}
@@ -604,55 +667,52 @@ export default function BusinessDetail() {
               <p className="text-[11px] text-rose-500 font-medium">{directionsError}</p>
             )}
 
+            {/* Travel Mode Switcher */}
+            <div className="flex items-center gap-1.5">
+              {['driving', 'walking', 'cycling'].map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => {
+                    setTravelMode(mode);
+                    if (directionsRoute) loadDirections(mode, true);
+                  }}
+                  className={`flex-1 py-1 rounded-lg text-[11px] font-bold capitalize transition-colors cursor-pointer ${
+                    travelMode === mode
+                      ? 'bg-teal-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+
             {/* Mobile-Friendly Navigation Actions */}
             <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 type="button"
-                onClick={handleShowDirections}
+                onClick={() => loadDirections(travelMode, false)}
                 disabled={directionsLoading}
                 className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-teal-300 border border-slate-200 dark:border-teal-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
               >
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
-                {directionsLoading ? 'Routing...' : (directionsRoute ? 'Hide Route' : 'Show Directions')}
+                {directionsLoading ? 'Routing...' : (directionsRoute ? 'Hide Directions' : 'Show Directions')}
               </button>
 
-              {streetViewInfo?.available ? (
-                <a
-                  href={streetViewInfo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Facing storefront from ${streetViewInfo.roadName} (${streetViewInfo.heading}°)`}
-                  className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-200 dark:border-cyan-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  <Eye className="w-3.5 h-3.5 shrink-0" />
-                  Show Street View
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setStreetViewError(streetViewInfo?.reason || 'Resolving street-level panorama...')}
-                  className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5 shrink-0" />
-                  Show Street View
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleShowStreetView}
+                disabled={streetViewLoading}
+                className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-200 dark:border-cyan-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <Eye className="w-3.5 h-3.5 shrink-0" />
+                {showStreetView ? 'Back to Map' : 'Show Street View'}
+              </button>
             </div>
 
-            {streetViewInfo?.available && (
-              <p className="text-[10px] text-slate-500 dark:text-cyan-300/75 font-medium">
-                Street View anchored on {streetViewInfo.roadName} ({streetViewInfo.snapDistanceMeters}m away, facing {streetViewInfo.heading}°)
-              </p>
-            )}
-
-            {(streetViewError || (streetViewInfo && !streetViewInfo.available)) && (
-              <div className="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/40 text-[11px] text-amber-800 dark:text-amber-300 font-medium">
-                {streetViewError || streetViewInfo.reason}
-              </div>
-            )}
-
             <a
-              href={getGoogleMapsJourneyUrl(business.latitude, business.longitude, userOrigin)}
+              href={getGoogleMapsJourneyUrl(business.latitude, business.longitude, liveCoords, travelMode)}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-md shadow-teal-500/20 transition-all"

@@ -16,7 +16,10 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = DATABASE_URL
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Google Maps Platform API Key (server-side only, never exposed to client)
+    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
     
-    # Default city context: Bengaluru / RNSIT
-    DEFAULT_LATITUDE = 12.8988
-    DEFAULT_LONGITUDE = 77.5186
+    # Default viewport center for browsing catalog when GPS is not yet active
+    DEFAULT_LATITUDE = 12.9260
+    DEFAULT_LONGITUDE = 77.5450

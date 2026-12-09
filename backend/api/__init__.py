@@ -4,6 +4,7 @@ from backend.api.reviews import reviews_bp
 from backend.api.recommendations import recommendations_bp
 from backend.api.owner_analytics import analytics_bp
 from backend.api.admin import admin_bp
+from backend.api.maps import maps_bp
 
 __all__ = [
     'businesses_bp',
@@ -11,5 +12,6 @@ __all__ = [
     'reviews_bp',
     'recommendations_bp',
     'analytics_bp',
-    'admin_bp'
+    'admin_bp',
+    'maps_bp'
 ]

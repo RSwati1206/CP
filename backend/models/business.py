@@ -57,6 +57,7 @@ class Business(Base):
             "is_suspended": self.is_suspended,
             "average_rating": avg_rating,
             "review_count": review_count,
+            "location_verified": "osm-verified" in (self.tags or "").lower(),
             "created_at": self.created_at.isoformat() if self.created_at else None
         }
         return data

@@ -23,10 +23,7 @@ def list_businesses():
 
     db = SessionLocal()
     try:
-        # Default to Bengaluru center if no user coordinates provided
-        if lat is None or lon is None:
-            lat = 12.8988
-            lon = 77.5186
+        has_user_coords = lat is not None and lon is not None
 
         # Log this search event for analytics
         now = datetime.utcnow()
@@ -66,8 +63,8 @@ def list_businesses():
 
         results = []
         for b in businesses:
-            dist = haversine_distance(lat, lon, b.latitude, b.longitude)
-            if radius_km and dist > radius_km:
+            dist = haversine_distance(lat, lon, b.latitude, b.longitude) if has_user_coords else None
+            if has_user_coords and radius_km and dist > radius_km:
                 continue
 
             b_data = b.to_dict()
@@ -79,16 +76,16 @@ def list_businesses():
             results.append(b_data)
 
         # Sort results
-        if sort_by == 'rating':
+        if sort_by == 'rating' or (sort_by == 'distance' and not has_user_coords):
             results.sort(key=lambda x: x.get('average_rating', 0), reverse=True)
         elif sort_by == 'name':
             results.sort(key=lambda x: x.get('name', '').lower())
-        else: # default: distance
-            results.sort(key=lambda x: x.get('distance_km', 999))
+        else:  # distance from verified live user coordinates
+            results.sort(key=lambda x: x.get('distance_km', 999999))
 
         return jsonify({
             "count": len(results),
-            "user_coords": {"latitude": lat, "longitude": lon},
+            "user_coords": {"latitude": lat, "longitude": lon} if has_user_coords else None,
             "businesses": results
         }), 200
     finally:

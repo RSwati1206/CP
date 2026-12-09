@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { getGoogleMapsJourneyUrl, resolveStreetView } from '../utils/mapLinks';
+import { getGoogleMapsJourneyUrl } from '../utils/mapLinks';
+import { api } from '../services/api';
 
 // Fix Leaflet's default icon paths in bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -57,7 +58,10 @@ export default function LeafletMap({
   businesses = [],
   selectedBusinessId = null,
   onSelectBusiness = () => {},
-  centerCoords = { lat: 12.8988, lng: 77.5186 },
+  onOpenStreetView = null,
+  userCoords = null,
+  userAddress = '',
+  centerCoords = { lat: 12.9260, lng: 77.5450 },
   zoom = 13,
   pickerMode = false,
   pickedCoords = null,
@@ -68,6 +72,7 @@ export default function LeafletMap({
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markersRef = useRef({});
+  const userMarkerRef = useRef(null);
   const pickerMarkerRef = useRef(null);
   const routeLayerRef = useRef(null);
 
@@ -141,14 +146,22 @@ export default function LeafletMap({
     // Clear previous markers
     Object.values(markersRef.current).forEach(marker => marker.remove());
     markersRef.current = {};
+    if (userMarkerRef.current) {
+      userMarkerRef.current.remove();
+      userMarkerRef.current = null;
+    }
 
-    // User location marker
-    if (centerCoords.lat && centerCoords.lng) {
-      L.marker([centerCoords.lat, centerCoords.lng], {
+    // Only plot actual live GPS marker when real GPS coordinates are available
+    if (userCoords && Number.isFinite(userCoords.lat) && Number.isFinite(userCoords.lng)) {
+      const gpsLabel = userAddress
+        ? `<div class="text-xs font-semibold text-slate-800 dark:text-slate-100">You are here<br/><span class="text-[10px] font-normal opacity-80">${userAddress}</span></div>`
+        : '<div class="text-xs font-semibold text-slate-800 dark:text-slate-100">Your Live GPS Location</div>';
+      const uMarker = L.marker([userCoords.lat, userCoords.lng], {
         icon: createUserLocationPin()
       })
-      .bindPopup('<div class="text-xs font-semibold text-slate-800 dark:text-slate-100">Your Current Location</div>')
-      .addTo(map);
+        .bindPopup(gpsLabel)
+        .addTo(map);
+      userMarkerRef.current = uMarker;
     }
 
     // Add business markers
@@ -161,9 +174,9 @@ export default function LeafletMap({
 
       const marker = L.marker([b.latitude, b.longitude], { icon }).addTo(map);
 
-      // High contrast, WCAG AA compliant popup HTML (Screenshot 5 Fix)
+      // High contrast, WCAG AA compliant popup HTML
       const popupHtml = `
-        <div style="min-width: 220px; max-width: 260px;" class="bizconnect-map-popup p-1">
+        <div style="min-width: 225px; max-width: 265px;" class="bizconnect-map-popup p-1">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
             <span class="popup-category" style="background-color: ${color}20; color: ${color}; border: 1.5px solid ${color}66; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em;">
               ${b.category}
@@ -178,10 +191,13 @@ export default function LeafletMap({
           <p class="popup-address" style="font-size: 11px; margin: 0 0 6px 0; line-height: 1.35;">
             ${b.address}
           </p>
-          ${b.distance_km !== undefined ? `
-            <div class="popup-distance" style="font-size: 11px; font-weight: 700; margin-bottom: 6px;">
-              📍 ${b.distance_km} km away
+          ${b.distance_km !== null && b.distance_km !== undefined ? `
+            <div class="popup-distance" style="font-size: 11px; font-weight: 700; margin-bottom: 4px;">
+              📍 ${b.distance_km} km straight-line
             </div>` : ''}
+          <div style="font-size: 10px; font-weight: 700; color: ${b.location_verified ? '#34d399' : '#fbbf24'}; margin-bottom: 6px;">
+            ${b.location_verified ? '✓ Verified OSM Pin' : '⚠ Unverified Location'}
+          </div>
           ${b.active_offers_count ? `
             <div class="popup-offers" style="font-size: 11px; font-weight: 800; margin-bottom: 8px;">
               🎁 ${b.active_offers_count} Active Deal(s)
@@ -190,14 +206,14 @@ export default function LeafletMap({
             <span style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 800;">View Store Details →</span>
           </a>
           <div style="display: flex; gap: 6px; margin-top: 6px;">
-            <a href="${getGoogleMapsJourneyUrl(b.latitude, b.longitude)}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #0d9488; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
+            <a href="${getGoogleMapsJourneyUrl(b.latitude, b.longitude, userCoords)}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #0d9488; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
               Start Journey
             </a>
-            <a href="#" data-sv-btn="${b.id}" style="flex: 1; text-align: center; background-color: #1e293b; color: #5eead4 !important; -webkit-text-fill-color: #5eead4 !important; border: 1px solid #0f766e; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
+            <button type="button" data-sv-btn="${b.id}" style="flex: 1; text-align: center; background-color: #1e293b; color: #5eead4 !important; border: 1px solid #0f766e; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; cursor: pointer;">
               Street View
-            </a>
+            </button>
           </div>
-          <div data-sv-status="${b.id}" style="font-size: 10px; color: #fbbf24; margin-top: 4px; display: none;"></div>
+          <div data-sv-status="${b.id}" style="font-size: 10px; color: #fbbf24; margin-top: 5px; line-height: 1.3; display: none;"></div>
         </div>
       `;
 
@@ -210,31 +226,34 @@ export default function LeafletMap({
         const svStatus = popupEl.querySelector(`[data-sv-status="${b.id}"]`);
         if (!svBtn) return;
 
-        svBtn.textContent = 'Checking View...';
-        resolveStreetView(b.latitude, b.longitude).then((info) => {
-          if (info.available) {
-            svBtn.setAttribute('href', info.url);
-            svBtn.setAttribute('target', '_blank');
-            svBtn.setAttribute('rel', 'noopener noreferrer');
-            svBtn.textContent = 'Street View';
-            svBtn.onclick = null;
-            if (svStatus) {
-              svStatus.style.display = 'none';
+        svBtn.onclick = async (e) => {
+          e.preventDefault();
+          if (onOpenStreetView) {
+            onSelectBusiness(b.id);
+            onOpenStreetView(b);
+            return;
+          }
+          svBtn.textContent = 'Checking...';
+          try {
+            const info = await api.getStreetView(b.latitude, b.longitude);
+            if (info?.available && info.google_url) {
+              svBtn.textContent = 'Street View';
+              window.open(info.google_url, '_blank', 'noopener,noreferrer');
+            } else {
+              svBtn.textContent = 'Street View';
+              if (svStatus) {
+                svStatus.textContent = info?.message || 'Street View is not available for this location.';
+                svStatus.style.display = 'block';
+              }
             }
-          } else {
-            svBtn.setAttribute('href', '#');
-            svBtn.removeAttribute('target');
-            svBtn.textContent = 'No Street View';
-            svBtn.style.opacity = '0.7';
-            svBtn.onclick = (e) => {
-              e.preventDefault();
-            };
+          } catch {
+            svBtn.textContent = 'Street View';
             if (svStatus) {
-              svStatus.textContent = info.reason;
+              svStatus.textContent = 'Unable to verify Street View coverage right now.';
               svStatus.style.display = 'block';
             }
           }
-        });
+        };
       });
 
       marker.on('click', () => {
@@ -247,12 +266,12 @@ export default function LeafletMap({
     // Auto fit bounds if businesses exist
     if (businesses.length > 0) {
       const bounds = L.latLngBounds(businesses.map(b => [b.latitude, b.longitude]));
-      if (centerCoords.lat && centerCoords.lng) {
-        bounds.extend([centerCoords.lat, centerCoords.lng]);
+      if (userCoords && Number.isFinite(userCoords.lat) && Number.isFinite(userCoords.lng)) {
+        bounds.extend([userCoords.lat, userCoords.lng]);
       }
       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
     }
-  }, [businesses, centerCoords, pickerMode]);
+  }, [businesses, userCoords, userAddress, centerCoords, pickerMode]);
 
   // 4. Pan to selected business when selectedBusinessId changes
   useEffect(() => {

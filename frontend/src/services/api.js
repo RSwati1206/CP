@@ -191,6 +191,32 @@ class ApiService {
       method: 'DELETE'
     });
   }
+
+  // Maps, Routing, Reverse Geocoding & Google Street View
+  getMapsConfig() {
+    return this.request('/maps/config');
+  }
+
+  reverseGeocode(lat, lng) {
+    const query = new URLSearchParams({ lat, lng }).toString();
+    return this.request(`/maps/reverse-geocode?${query}`);
+  }
+
+  getDirections({ originLat, originLng, destLat, destLng, mode = 'driving' }) {
+    const query = new URLSearchParams({
+      origin_lat: originLat,
+      origin_lng: originLng,
+      dest_lat: destLat,
+      dest_lng: destLng,
+      mode
+    }).toString();
+    return this.request(`/maps/directions?${query}`);
+  }
+
+  getStreetView(lat, lng, radius = 80) {
+    const query = new URLSearchParams({ lat, lng, radius }).toString();
+    return this.request(`/maps/streetview?${query}`);
+  }
 }
 
 export const api = new ApiService();

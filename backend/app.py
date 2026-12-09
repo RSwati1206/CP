@@ -15,7 +15,8 @@ from backend.api import (
     reviews_bp,
     recommendations_bp,
     analytics_bp,
-    admin_bp
+    admin_bp,
+    maps_bp
 )
 
 FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'frontend', 'dist'))
@@ -50,6 +51,7 @@ def create_app():
     app.register_blueprint(recommendations_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(maps_bp)
 
     @app.route('/api/health', methods=['GET'])
     def health_check():
