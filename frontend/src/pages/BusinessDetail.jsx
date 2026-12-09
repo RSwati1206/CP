@@ -4,6 +4,12 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LeafletMap from '../components/LeafletMap';
 import DealBadge from '../components/DealBadge';
+import {
+  fetchOsrmDirections,
+  getCurrentBrowserLocation,
+  getGoogleMapsJourneyUrl,
+  getGoogleStreetViewUrl
+} from '../utils/mapLinks';
 import { 
   Star, 
   MapPin, 
@@ -22,7 +28,10 @@ import {
   Sparkles,
   ArrowLeft,
   Send,
-  AlertCircle
+  AlertCircle,
+  Navigation,
+  Eye,
+  ExternalLink
 } from 'lucide-react';
 
 export default function BusinessDetail() {
@@ -45,6 +54,33 @@ export default function BusinessDetail() {
   // Social share state
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+
+  // Map directions state (free OSRM + geolocation)
+  const [userOrigin, setUserOrigin] = useState(null);
+  const [directionsRoute, setDirectionsRoute] = useState(null);
+  const [directionsLoading, setDirectionsLoading] = useState(false);
+  const [directionsError, setDirectionsError] = useState('');
+
+  const handleShowDirections = async () => {
+    if (!business) return;
+    if (directionsRoute) {
+      setDirectionsRoute(null);
+      setDirectionsError('');
+      return;
+    }
+    setDirectionsLoading(true);
+    setDirectionsError('');
+    try {
+      const origin = await getCurrentBrowserLocation();
+      setUserOrigin(origin);
+      const route = await fetchOsrmDirections(origin.lat, origin.lng, business.latitude, business.longitude);
+      setDirectionsRoute({ ...route, isLiveGps: origin.isLiveGps });
+    } catch (err) {
+      setDirectionsError(err.message || 'Could not calculate live route');
+    } finally {
+      setDirectionsLoading(false);
+    }
+  };
 
   const fetchDetail = async () => {
     setLoading(true);
@@ -184,12 +220,12 @@ export default function BusinessDetail() {
         </div>
 
         {/* Quick Contact & Info Ribbon */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 bg-slate-50/50 dark:bg-slate-900/50 p-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 bg-slate-50/50 dark:bg-slate-900/70 p-4 border-t border-slate-100 dark:border-teal-500/20 text-xs">
           <div className="p-2 flex items-center gap-2.5">
-            <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+            <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
             <div>
               <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase font-bold">Hours</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{business.opening_hours || 'Mon-Sat: 9am-9pm'}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">{business.opening_hours || 'Not listed on OSM'}</span>
             </div>
           </div>
 
@@ -197,9 +233,13 @@ export default function BusinessDetail() {
             <Phone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <div>
               <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase font-bold">Contact</span>
-              <a href={`tel:${business.phone}`} className="font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400">
-                {business.phone || '+91 80 2860 1122'}
-              </a>
+              {business.phone ? (
+                <a href={`tel:${business.phone}`} className="font-semibold text-slate-800 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400">
+                  {business.phone}
+                </a>
+              ) : (
+                <span className="font-medium text-slate-500 dark:text-slate-400">Not listed on OSM</span>
+              )}
             </div>
           </div>
 
@@ -493,7 +533,7 @@ export default function BusinessDetail() {
         <div className="lg:col-span-4 space-y-6">
           
           {/* About Section */}
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div className="bg-white dark:bg-[#0f172a] p-5 rounded-3xl border border-slate-200 dark:border-teal-500/25 shadow-sm space-y-3">
             <h3 className="font-bold text-slate-900 dark:text-white text-sm">About This Business</h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{business.description}</p>
 
@@ -502,7 +542,7 @@ export default function BusinessDetail() {
                 <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1.5">Specialties & Tags</span>
                 <div className="flex flex-wrap gap-1.5">
                   {business.tags.map((tag) => (
-                    <span key={tag} className="text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-0.5 rounded-md font-medium border border-slate-200/60 dark:border-slate-700">
+                    <span key={tag} className="text-[11px] bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 px-2.5 py-0.5 rounded-md font-medium border border-slate-200/60 dark:border-slate-700">
                       #{tag}
                     </span>
                   ))}
@@ -511,29 +551,81 @@ export default function BusinessDetail() {
             )}
           </div>
 
-          {/* Interactive Map Pin Location */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          {/* Interactive Map Pin Location + Directions, Street View & Start Journey */}
+          <div className="bg-white dark:bg-[#0f172a] p-4 rounded-3xl border border-slate-200 dark:border-teal-500/25 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Location Pin
+                <MapPin className="w-4 h-4 text-teal-500 dark:text-teal-400" /> Location Pin
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">{business.city}</span>
+              <span className="text-[10px] text-slate-500 dark:text-teal-300/80 font-medium">{business.city}</span>
             </div>
 
             <LeafletMap
               businesses={[business]}
-              centerCoords={{ lat: business.latitude, lng: business.longitude }}
+              centerCoords={userOrigin || { lat: business.latitude, lng: business.longitude }}
               zoom={14}
-              className="h-56 w-full rounded-2xl"
+              routeCoords={directionsRoute?.coordinates || null}
+              className="h-56 w-full rounded-2xl border border-slate-200 dark:border-slate-700/80"
             />
 
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{business.address}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug">
+              {business.address}
+            </p>
+
+            {directionsRoute && (
+              <div className="px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-500/40 text-xs flex items-center justify-between">
+                <span className="font-bold text-teal-800 dark:text-teal-300">
+                  Route: {directionsRoute.distanceKm} km (~{directionsRoute.durationMin} min drive)
+                </span>
+                <span className="text-[10px] text-teal-600 dark:text-teal-400 font-medium">
+                  {directionsRoute.isLiveGps ? 'From Your GPS' : 'From RR Nagar Center'}
+                </span>
+              </div>
+            )}
+
+            {directionsError && (
+              <p className="text-[11px] text-rose-500 font-medium">{directionsError}</p>
+            )}
+
+            {/* Mobile-Friendly Navigation Actions */}
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleShowDirections}
+                disabled={directionsLoading}
+                className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-teal-300 border border-slate-200 dark:border-teal-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <Navigation className="w-3.5 h-3.5 shrink-0" />
+                {directionsLoading ? 'Routing...' : (directionsRoute ? 'Hide Route' : 'Show Directions')}
+              </button>
+
+              <a
+                href={getGoogleStreetViewUrl(business.latitude, business.longitude)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-200 dark:border-cyan-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Eye className="w-3.5 h-3.5 shrink-0" />
+                Show Street View
+              </a>
+            </div>
+
+            <a
+              href={getGoogleMapsJourneyUrl(business.latitude, business.longitude, userOrigin)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-md shadow-teal-500/20 transition-all"
+            >
+              <Navigation className="w-4 h-4 shrink-0" />
+              Start Journey in Google Maps
+              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-90" />
+            </a>
           </div>
 
           {/* Social Share Box */}
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50/50 dark:from-slate-900 dark:to-blue-950/40 p-5 rounded-3xl border border-blue-200/60 dark:border-blue-900/40 shadow-sm space-y-3">
+          <div className="bg-gradient-to-br from-blue-50 to-indigo-50/50 dark:from-[#0f172a] dark:to-teal-950/30 p-5 rounded-3xl border border-blue-200/60 dark:border-teal-500/25 shadow-sm space-y-3">
             <h4 className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-              <Share2 className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Share with Friends & Neighbors
+              <Share2 className="w-4 h-4 text-teal-500 dark:text-teal-400" /> Share with Friends & Neighbors
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300">
               Spread the word about this local business on WhatsApp, Facebook, or copy a direct link.

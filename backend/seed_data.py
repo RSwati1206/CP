@@ -122,347 +122,349 @@ def seed_database():
     db.commit()
 
     print("Seeding 16 realistic Bengaluru local businesses...")
-    # Base location: RNSIT / RR Nagar / South Bengaluru: 12.8988, 77.5186
+    # Curated real, operating Bengaluru businesses retrieved from OpenStreetMap (Nominatim)
+    # Only listings with verified OSM names, coordinates, and street addresses are included.
+    # Unverified phone/website/hours fields are left as None rather than guessed.
     businesses_data = [
-        # 1. Primary demo owner's business
+        # 1. RR Vatika (OSM node/14081850869) - Primary demo owner's business
         {
             "owner": demo_owner,
-            "name": "The Bengaluru Bistro & Rooftop Cafe",
+            "name": "RR Vatika",
             "category": "Restaurants & Cafes",
-            "description": "Chic multi-cuisine bistro and rooftop cafe serving artisanal pizzas, pastas, craft coffees, and authentic Karnataka fusion delicacies with a scenic skyline view.",
-            "address": "45/2, 80 Feet Road, Ideal Homes Township, RR Nagar",
+            "description": "Verified OpenStreetMap listing (node/14081850869). Vegetarian restaurant in Rajarajeshwari Nagar serving Indian, Chinese, and Punjabi cuisines.",
+            "address": "9th Main Road, Ideal Homes Layout, Rajarajeshwari Nagar (560098)",
             "city": "Bengaluru",
-            "lat": 12.9035,
-            "lon": 77.5210,
-            "phone": "+91 80 2860 1122",
-            "email": "contact@bengalurubistro.in",
-            "website": "https://bengalurubistro.in",
-            "opening_hours": "Mon-Sun: 11:00 AM - 11:30 PM",
+            "lat": 12.9260169,
+            "lon": 77.5178701,
+            "phone": "+91 74834 59117",
+            "email": None,
+            "website": "https://www.instagram.com/rrvatika",
+            "opening_hours": "Mo-Su 12:00-22:30",
             "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
-            "tags": "cafe, rooftop, italian, coffee, continental, live music"
+            "tags": "vegetarian, indian, chinese, punjabi, rr nagar, osm-verified"
         },
-        # 2. Competitor Restaurant 1
+        # 2. Vidyarthi Bhavan (OSM node/4447135317)
         {
             "owner": owner_accounts[7],
-            "name": "Udupi Grand Sagar",
+            "name": "Vidyarthi Bhavan",
             "category": "Restaurants & Cafes",
-            "description": "Authentic vegetarian South Indian delicacies, legendary crispy masala dosas, idli vadas, and traditional filter coffee served fresh from 6:30 AM.",
-            "address": "12, BEML Main Road, Rajarajeshwari Nagar",
+            "description": "Verified OpenStreetMap listing (node/4447135317). Iconic heritage vegetarian regional breakfast restaurant in Gandhi Bazaar, Basavanagudi.",
+            "address": "32, Gandhi Bazaar Main Road, Basavanagudi (560004)",
             "city": "Bengaluru",
-            "lat": 12.9080,
-            "lon": 77.5250,
-            "phone": "+91 80 2860 3344",
-            "email": "manager@udupigrandsagar.com",
-            "website": "https://udupigrandsagar.com",
-            "opening_hours": "Mon-Sun: 6:30 AM - 10:30 PM",
+            "lat": 12.9450065,
+            "lon": 77.5714721,
+            "phone": "+91 80 2667 7588",
+            "email": None,
+            "website": "https://vidyarthibhavan.in",
+            "opening_hours": "Mo-Th 06:30-11:30, 14:00-20:00; Sa-Su 06:30-12:00, 14:30-20:00",
             "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=80",
-            "tags": "south indian, vegetarian, dosa, breakfast, filter coffee"
+            "tags": "south indian, vegetarian, dosa, basavanagudi, heritage, osm-verified"
         },
-        # 3. Competitor Restaurant 2
+        # 3. Now Boarding Cafe (OSM node/10244979164)
         {
             "owner": owner_accounts[6],
-            "name": "Brew & Bake Artisanal Bakery Cafe",
+            "name": "Now Boarding Cafe",
             "category": "Restaurants & Cafes",
-            "description": "European-style specialty coffee house and artisan sourdough bakery. Handcrafted pastries, cold brews, and healthy brunch bowls.",
-            "address": "104, 17th Cross, Kengeri Satellite Town",
+            "description": "Verified OpenStreetMap listing (node/10244979164). Specialty neighborhood cafe in Jayanagar 3rd Block, Level 2.",
+            "address": "68/150/4, 9th Main Road, Jayanagar 3rd Block, Yediyuru (560011)",
             "city": "Bengaluru",
-            "lat": 12.9150,
-            "lon": 77.4850,
-            "phone": "+91 80 2861 5566",
-            "email": "hello@brewandbake.in",
-            "website": "https://brewandbake.in",
-            "opening_hours": "Tue-Sun: 8:00 AM - 10:00 PM",
+            "lat": 12.9338482,
+            "lon": 77.5837728,
+            "phone": "+91 96635 68855",
+            "email": "nowboardingcafe@gmail.com",
+            "website": "https://linktr.ee/nowboardingcafe",
+            "opening_hours": "Tu-Su 12:00-23:00",
             "image": "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
-            "tags": "bakery, cafe, coffee, breakfast, pastries, sourdough"
+            "tags": "cafe, jayanagar, hangout, beverages, osm-verified"
         },
-        # 4. Competitor Restaurant 3
+        # 4. Mavalli Tiffin Rooms / MTR (OSM node/429833271)
         {
             "owner": owner_accounts[0],
-            "name": "Spice Symphony Coastal Diner",
+            "name": "Mavalli Tiffin Rooms (MTR)",
             "category": "Restaurants & Cafes",
-            "description": "Traditional Mangalorean and coastal seafood kitchen famous for Neer Dosa, Ghee Roast, and coastal curries prepared with home-ground spices.",
-            "address": "88, Uttarahalli Main Road, Canara Bank Colony",
+            "description": "Verified OpenStreetMap listing (node/429833271). Historic Bengaluru restaurant founded in 1924 on Lalbagh Road.",
+            "address": "14, Lalbagh Road, Shanti Nagar (560027)",
             "city": "Bengaluru",
-            "lat": 12.8940,
-            "lon": 77.5310,
-            "phone": "+91 80 2860 7788",
-            "email": "dine@spicesymphony.com",
-            "website": "https://spicesymphony.com",
-            "opening_hours": "Mon-Sun: 12:00 PM - 3:30 PM, 7:00 PM - 11:00 PM",
-            "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
-            "tags": "coastal, mangalorean, seafood, ghee roast, dinner"
-        },
-        # 5. Grocery 1
-        {
-            "owner": owner_accounts[1],
-            "name": "Green Valley Organic Mart",
-            "category": "Grocery & Supermarket",
-            "description": "Farm-fresh organic fruits, hydroponic greens, cold-pressed oils, millets, and chemical-free pantry staples directly sourced from local Karnataka farmers.",
-            "address": "22, Jawaharlal Nehru Road, BEML Layout 3rd Stage, RR Nagar",
-            "city": "Bengaluru",
-            "lat": 12.9015,
-            "lon": 77.5175,
-            "phone": "+91 98450 11999",
-            "email": "care@greenvalleymart.com",
-            "website": "https://greenvalleymart.com",
-            "opening_hours": "Mon-Sun: 7:00 AM - 9:30 PM",
-            "image": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80",
-            "tags": "organic, grocery, vegetables, fruits, millets, cold pressed"
-        },
-        # 6. Grocery 2
-        {
-            "owner": owner_accounts[3],
-            "name": "Sri Krishna Daily Provisions & Superstore",
-            "category": "Grocery & Supermarket",
-            "description": "Neighborhood one-stop supermarket with wide selection of grains, pulses, dairy, household essentials, and free 30-minute home delivery within 3km.",
-            "address": "77, Channasandra Main Road, near RNSIT Gate",
-            "city": "Bengaluru",
-            "lat": 12.8965,
-            "lon": 77.5140,
-            "phone": "+91 80 2860 8899",
-            "email": "orders@srikrishnastores.com",
-            "website": "https://srikrishnastores.com",
-            "opening_hours": "Mon-Sun: 7:30 AM - 10:00 PM",
-            "image": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80",
-            "tags": "supermarket, provisions, dairy, home delivery, discount"
-        },
-        # 7. Salon & Spa 1
-        {
-            "owner": owner_accounts[2],
-            "name": "Glow & Grace Unisex Salon & Luxury Spa",
-            "category": "Salons & Spas",
-            "description": "Premium unisex salon offering creative hair styling, keratin treatments, bridal makeovers, soothing facials, and therapeutic body massages by certified stylists.",
-            "address": "3rd Floor, SLN Arcade, 80ft Road, RR Nagar",
-            "city": "Bengaluru",
-            "lat": 12.9050,
-            "lon": 77.5230,
-            "phone": "+91 98450 44332",
-            "email": "appointments@glowandgrace.com",
-            "website": "https://glowandgrace.com",
-            "opening_hours": "Tue-Sun: 9:30 AM - 8:30 PM",
-            "image": "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80",
-            "tags": "salon, spa, haircut, facial, bridal makeover, massage"
-        },
-        # 8. Salon & Spa 2
-        {
-            "owner": owner_accounts[2],
-            "name": "Aura Ayurvedic Wellness Center",
-            "category": "Salons & Spas",
-            "description": "Authentic Kerala Ayurvedic therapy center offering Abhyangam, Shirodhara, herbal steam baths, and Panchakarma rejuvenation treatments by experienced Vaidyas.",
-            "address": "15, 5th Cross, Rajarajeshwari Temple Road, RR Nagar",
-            "city": "Bengaluru",
-            "lat": 12.8990,
-            "lon": 77.5270,
-            "phone": "+91 80 2860 9900",
-            "email": "contact@aurawellness.in",
-            "website": "https://aurawellness.in",
-            "opening_hours": "Mon-Sat: 8:00 AM - 7:30 PM",
-            "image": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80",
-            "tags": "ayurveda, wellness, panchakarma, shirodhara, therapy"
-        },
-        # 9. Fitness & Gym 1
-        {
-            "owner": owner_accounts[5],
-            "name": "IronCore Fitness & Crossfit Studio",
-            "category": "Fitness & Gym",
-            "description": "High-intensity functional training studio with Olympic lifting platforms, kettlebells, personal trainers, spinning bikes, and group HIIT classes.",
-            "address": "50, Dr. Vishnuvardhan Road, Channasandra",
-            "city": "Bengaluru",
-            "lat": 12.8950,
-            "lon": 77.5160,
-            "phone": "+91 98451 77665",
-            "email": "fit@ironcorestudio.in",
-            "website": "https://ironcorestudio.in",
-            "opening_hours": "Mon-Sat: 5:30 AM - 10:00 PM, Sun: 7:00 AM - 1:00 PM",
-            "image": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80",
-            "tags": "gym, crossfit, fitness, workout, personal trainer, hiit"
-        },
-        # 10. Fitness & Gym 2
-        {
-            "owner": owner_accounts[5],
-            "name": "Prana Yoga & Meditation Sanctuary",
-            "category": "Fitness & Gym",
-            "description": "Holistic Hatha and Vinyasa Yoga center focusing on breathwork, flexibility, mindfulness, and stress management in a serene bamboo-decked studio.",
-            "address": "8, 2nd Main, BEML Layout 5th Stage, RR Nagar",
-            "city": "Bengaluru",
-            "lat": 12.9110,
-            "lon": 77.5190,
-            "phone": "+91 98452 88776",
-            "email": "namaste@pranayoga.org",
-            "website": "https://pranayoga.org",
-            "opening_hours": "Mon-Sat: 6:00 AM - 11:30 AM, 4:30 PM - 8:30 PM",
-            "image": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80",
-            "tags": "yoga, meditation, flexibility, mindfulness, wellness"
-        },
-        # 11. Electronics & Repair 1
-        {
-            "owner": owner_accounts[4],
-            "name": "TechFix Express Gadget Care",
-            "category": "Electronics & Repair",
-            "description": "Fast chip-level repair for Apple MacBooks, iPhones, Dell, Lenovo, and Android devices. Screen replacement in under 60 minutes with 6 months warranty.",
-            "address": "62, Temple Road, BEML Layout, RR Nagar",
-            "city": "Bengaluru",
-            "lat": 12.9060,
-            "lon": 77.5200,
-            "phone": "+91 98455 33221",
-            "email": "support@techfixexpress.com",
-            "website": "https://techfixexpress.com",
-            "opening_hours": "Mon-Sat: 10:00 AM - 9:00 PM",
-            "image": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80",
-            "tags": "laptop repair, phone repair, screen fix, apple, electronics"
-        },
-        # 12. Restaurants & Cafes (New)
-        {
-            "owner": owner_accounts[3],
-            "name": "Brew & Bean Artisan Coffee House",
-            "category": "Restaurants & Cafes",
-            "description": "Specialty micro-roastery and serene community workspace serving pour-over single origins, avocado sourdough toast, cold brews, and fresh cinnamon rolls.",
-            "address": "14, 5th Cross, Ideal Homes Township, RR Nagar",
-            "city": "Bengaluru",
-            "lat": 12.9055,
-            "lon": 77.5218,
-            "phone": "+91 80 2860 9944",
-            "email": "hello@brewandbeancafe.in",
-            "website": "https://brewandbeancafe.in",
-            "opening_hours": "Mon-Sun: 7:30 AM - 10:30 PM",
-            "image": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
-            "tags": "cafe, artisan coffee, breakfast, cold brew, workspace, pastries"
-        },
-        # 13. Restaurants & Cafes (New - Near RNSIT)
-        {
-            "owner": owner_accounts[1],
-            "name": "Udupi Vaibhav Heritage Tiffin Room",
-            "category": "Restaurants & Cafes",
-            "description": "Legendary student and family breakfast spot 200m from RNSIT Gate. Authentic Davangere benne dosa, piping hot crispy vadas, kesari bath, and strong degree filter coffee.",
-            "address": "8, Channasandra Main Road, 200m from RNSIT Gate",
-            "city": "Bengaluru",
-            "lat": 12.8975,
-            "lon": 77.5165,
-            "phone": "+91 98452 33441",
-            "email": "contact@udupivaibhav.in",
-            "website": "https://udupivaibhav.in",
-            "opening_hours": "Mon-Sun: 6:30 AM - 10:30 PM",
+            "lat": 12.9551683,
+            "lon": 77.5855225,
+            "phone": "+91 80 2222 0022",
+            "email": None,
+            "website": "https://www.mavallitiffinrooms.com/",
+            "opening_hours": "Tu-Su 06:30-11:00, 12:30-21:00",
             "image": "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
-            "tags": "south indian, benne dosa, tiffin, filter coffee, breakfast, rnsit"
+            "tags": "south indian, heritage, tiffin, filter coffee, lalbagh, osm-verified"
         },
-        # 14. Grocery & Supermarket (New)
+        # 5. Reliance Fresh Subramanyapura (OSM node/1471920977)
+        {
+            "owner": owner_accounts[1],
+            "name": "Reliance Fresh (Dr. Vishnuvardhan Rd)",
+            "category": "Grocery & Supermarket",
+            "description": "Verified OpenStreetMap listing (node/1471920977). Neighborhood supermarket along Dr. Vishnuvardhan Road offering fresh produce and daily groceries.",
+            "address": "Dr. Vishnuvardhan Road, Subramanyapura (560061)",
+            "city": "Bengaluru",
+            "lat": 12.9070482,
+            "lon": 77.5457118,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80",
+            "tags": "supermarket, grocery, produce, subramanyapura, osm-verified"
+        },
+        # 6. Ten Ten Nimma Supermarket (OSM node/2125941074)
+        {
+            "owner": owner_accounts[3],
+            "name": "Ten Ten Nimma Supermarket",
+            "category": "Grocery & Supermarket",
+            "description": "Verified OpenStreetMap listing (node/2125941074). Everyday provisions and neighborhood supermarket in Puttenahalli.",
+            "address": "24th Main Road, Bank of Baroda Colony, Puttenahalli (560078)",
+            "city": "Bengaluru",
+            "lat": 12.8953157,
+            "lon": 77.5863222,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80",
+            "tags": "supermarket, provisions, puttenahalli, grocery, osm-verified"
+        },
+        # 7. Naturals Salon RR Nagar (OSM node/13242935444)
         {
             "owner": owner_accounts[2],
-            "name": "Nandi Organics & Farm Fresh Market",
-            "category": "Grocery & Supermarket",
-            "description": "Certified organic heirloom vegetables, pesticide-free local fruits, cold-pressed oils, unpolished native millets, and Vedic A2 bilona cow ghee.",
-            "address": "51, Jawaharlal Nehru Road, RR Nagar",
+            "name": "Naturals Salon (RR Nagar)",
+            "category": "Salons & Spas",
+            "description": "Verified OpenStreetMap listing (node/13242935444). Beauty and grooming salon located on Kenchenahalli Main Road, Ideal Homes Layout.",
+            "address": "Kenchenahalli Main Road, Ideal Homes Layout, Rajarajeshwari Nagar (560098)",
             "city": "Bengaluru",
-            "lat": 12.9028,
-            "lon": 77.5188,
-            "phone": "+91 98456 77889",
-            "email": "orders@nandiorganics.in",
-            "website": "https://nandiorganics.in",
-            "opening_hours": "Mon-Sun: 7:00 AM - 9:30 PM",
-            "image": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80",
-            "tags": "organic, vegetables, a2 ghee, millets, farm fresh, cold pressed"
+            "lat": 12.9300368,
+            "lon": 77.5149474,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80",
+            "tags": "salon, beauty, haircare, rr nagar, osm-verified"
         },
-        # 15. Grocery & Supermarket (New)
+        # 8. Naturals Salon Chikkalasandra (OSM node/4545856994)
+        {
+            "owner": owner_accounts[2],
+            "name": "Naturals Salon (Chikkalasandra)",
+            "category": "Salons & Spas",
+            "description": "Verified OpenStreetMap listing (node/4545856994). Beauty and wellness salon on Dr. Vishnuvardhan Road, Seven Hills Layout.",
+            "address": "Dr. Vishnuvardhan Road, Seven Hills Layout, Chikkalasandra (560061)",
+            "city": "Bengaluru",
+            "lat": 12.9111811,
+            "lon": 77.5517214,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80",
+            "tags": "salon, skincare, chikkalasandra, beauty, osm-verified"
+        },
+        # 9. Ambience Gym (OSM node/4547815816) - Features FIT2026 screenshot template offer
+        {
+            "owner": owner_accounts[5],
+            "name": "Ambience Gym",
+            "category": "Fitness & Gym",
+            "description": "Verified OpenStreetMap listing (node/4547815816). Gymnasium and strength training studio located on Dr. Vishnuvardhan Road, Subramanyapura (Level 2).",
+            "address": "Dr. Vishnuvardhan Road, Subramanyapura (560061)",
+            "city": "Bengaluru",
+            "lat": 12.9075342,
+            "lon": 77.546873,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80",
+            "tags": "gym, fitness, workout, strength, subramanyapura, osm-verified"
+        },
+        # 10. Muscle Tribes Gym (OSM node/4489771123)
+        {
+            "owner": owner_accounts[5],
+            "name": "Muscle Tribes Gym",
+            "category": "Fitness & Gym",
+            "description": "Verified OpenStreetMap listing (node/4489771123). Sports and strength fitness centre in Kuvempu Nagar, BTM Layout (Level 1).",
+            "address": "775, 16th Main Road, Kuvempu Nagar, BTM Layout (560076)",
+            "city": "Bengaluru",
+            "lat": 12.9141791,
+            "lon": 77.6099441,
+            "phone": "+91 74114 17447",
+            "email": None,
+            "website": None,
+            "opening_hours": "05:30-22:00",
+            "image": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80",
+            "tags": "gym, fitness, training, btm layout, osm-verified"
+        },
+        # 11. Cromā Mysore Road (OSM node/11300154566)
         {
             "owner": owner_accounts[4],
-            "name": "DailyBasket Superstore & Gourmet Hub",
-            "category": "Grocery & Supermarket",
-            "description": "Modern neighborhood supermarket featuring international imported gourmet snacks, artisan cheeses, fresh dairy, household pantry essentials, and fast checkout.",
-            "address": "102, Near RR Nagar Metro Station, Outer Ring Road",
+            "name": "Cromā (Mysore Road)",
+            "category": "Electronics & Repair",
+            "description": "Verified OpenStreetMap listing (node/11300154566). Consumer electronics, laptops, appliances, and accessories showroom on Mysore Road.",
+            "address": "Mysore Road, Pantarapalya, Bangarappa Nagara (560039)",
             "city": "Bengaluru",
-            "lat": 12.9170,
-            "lon": 77.5280,
-            "phone": "+91 80 2860 5511",
-            "email": "support@dailybasketmart.in",
-            "website": "https://dailybasketmart.in",
-            "opening_hours": "Mon-Sun: 7:00 AM - 10:30 PM",
-            "image": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=80",
-            "tags": "supermarket, gourmet, dairy, metro, grocery, snacks"
+            "lat": 12.9402157,
+            "lon": 77.525289,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": "Mo-Su 10:30-22:00",
+            "image": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80",
+            "tags": "electronics, appliances, laptops, mysore road, osm-verified"
         },
-        # 16. Restaurants & Cafes (New)
+        # 12. Mantra Multicuisine Restaurant (OSM node/4445170393)
+        {
+            "owner": owner_accounts[3],
+            "name": "Mantra Multicuisine Restaurant",
+            "category": "Restaurants & Cafes",
+            "description": "Verified OpenStreetMap listing (node/4445170393). Indian multicuisine dining and takeaway spot along Outer Ring Road, Banashankari 2nd Stage.",
+            "address": "224/Y, Outer Ring Road, Banashankari 2nd Stage (560085)",
+            "city": "Bengaluru",
+            "lat": 12.9235989,
+            "lon": 77.5550354,
+            "phone": "+91 99000 93379",
+            "email": None,
+            "website": None,
+            "opening_hours": "10:30-22:30",
+            "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+            "tags": "indian, restaurant, takeaway, banashankari, osm-verified"
+        },
+        # 13. Ayda Restaurant (OSM node/4445192190)
+        {
+            "owner": owner_accounts[1],
+            "name": "Ayda Restaurant",
+            "category": "Restaurants & Cafes",
+            "description": "Verified OpenStreetMap listing (node/4445192190). Popular Indian restaurant opposite the BDA Complex in Banashankari 2nd Stage.",
+            "address": "Opposite BDA Complex, 19th Main Road, Banashankari 2nd Stage (560070)",
+            "city": "Bengaluru",
+            "lat": 12.9247336,
+            "lon": 77.565329,
+            "phone": "080 42124293",
+            "email": None,
+            "website": None,
+            "opening_hours": "11:30-23:00",
+            "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
+            "tags": "indian, dining, banashankari, takeaway, osm-verified"
+        },
+        # 14. Reliance Fresh BTM Layout (OSM node/4489093093)
+        {
+            "owner": owner_accounts[2],
+            "name": "Reliance Fresh (BTM Layout)",
+            "category": "Grocery & Supermarket",
+            "description": "Verified OpenStreetMap listing (node/4489093093). Full-service grocery and household supermarket in BHBCS Layout, BTM Layout.",
+            "address": "55/373/2, Outer Ring Road, BHBCS Layout, BTM Layout (560076)",
+            "city": "Bengaluru",
+            "lat": 12.9164708,
+            "lon": 77.6047081,
+            "phone": "+91-80-4157-3392",
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=80",
+            "tags": "supermarket, groceries, household, btm layout, osm-verified"
+        },
+        # 15. Sri Banashankari Nati Style (OSM node/4446992350)
+        {
+            "owner": owner_accounts[4],
+            "name": "Sri Banashankari Nati Style",
+            "category": "Restaurants & Cafes",
+            "description": "Verified OpenStreetMap listing (node/4446992350). Regional Karnataka Nati-style lunch and dinner kitchen in Kadirenahalli.",
+            "address": "19/1, Subramaniapura Road, Kadirenahalli (560070)",
+            "city": "Bengaluru",
+            "lat": 12.9152705,
+            "lon": 77.5609497,
+            "phone": "+91 97421 74293",
+            "email": None,
+            "website": None,
+            "opening_hours": "12:00-16:00, 19:00-22:30",
+            "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80",
+            "tags": "regional, nati style, kadirenahalli, lunch, osm-verified"
+        },
+        # 16. New Sri Banashankari Donne Biriyani Corner (OSM node/4446411830)
         {
             "owner": owner_accounts[0],
-            "name": "The Coastal Bay Seafood & Grill",
+            "name": "New Sri Banashankari Donne Biriyani Corner",
             "category": "Restaurants & Cafes",
-            "description": "Authentic coastal Karnataka seafood kitchen famous for Kundapura chicken ghee roast, neer dosa, surmai tawa fry, and aromatic fish curry.",
-            "address": "72, BEML Layout 5th Stage, RR Nagar",
+            "description": "Verified OpenStreetMap listing (node/4446411830). Regional Bengaluru Donne Biriyani house on 50 Feet Road, Hanumanthanagar.",
+            "address": "544/14, Hanumantha Nagar Main Road / 50 Feet Road, Hanumanthanagar (560050)",
             "city": "Bengaluru",
-            "lat": 12.9090,
-            "lon": 77.5240,
-            "phone": "+91 80 2860 8822",
-            "email": "dine@coastalbaygrill.com",
-            "website": "https://coastalbaygrill.com",
-            "opening_hours": "Mon-Sun: 12:00 PM - 3:30 PM, 7:00 PM - 11:00 PM",
-            "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80",
-            "tags": "coastal, seafood, ghee roast, dinner, family dining"
+            "lat": 12.9416198,
+            "lon": 77.5573584,
+            "phone": "+91 99455 50255",
+            "email": None,
+            "website": None,
+            "opening_hours": "12:30-16:00, 19:00-22:00",
+            "image": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80",
+            "tags": "biriyani, regional, hanumanthanagar, takeaway, osm-verified"
         },
-        # 17. Grocery & Supermarket (New - Near RNSIT)
+        # 17. SLV Bakery (OSM node/1472981411)
         {
             "owner": owner_accounts[7],
-            "name": "GreenLeaf Agro & Dairy Mart",
-            "category": "Grocery & Supermarket",
-            "description": "Farm-direct milk and dairy depot supplying raw farm milk, fresh malai paneer, thick curd, country eggs, and seasonal farm vegetables harvested daily at dawn.",
-            "address": "19, RNSIT College Road, Channasandra",
+            "name": "SLV Bakery",
+            "category": "Bakery & Sweets",
+            "description": "Verified OpenStreetMap listing (node/1472981411). Local neighborhood bakery in Banashankari 1st Stage.",
+            "address": "1st Cross Road, Banashankari 1st Stage, Ashoka Nagara (560050)",
             "city": "Bengaluru",
-            "lat": 12.8995,
-            "lon": 77.5150,
-            "phone": "+91 98458 11223",
-            "email": "care@greenleafmart.in",
-            "website": "https://greenleafmart.in",
-            "opening_hours": "Mon-Sun: 6:00 AM - 9:00 PM",
-            "image": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80",
-            "tags": "dairy, a2 milk, paneer, rnsit, fresh vegetables, groceries"
+            "lat": 12.9348901,
+            "lon": 77.5607820,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1599785209707-a456fc1337bb?auto=format&fit=crop&w=800&q=80",
+            "tags": "bakery, snacks, banashankari, bread, osm-verified"
         },
-        # 14. Retail & Fashion 1
-        {
-            "owner": owner_accounts[0],
-            "name": "Vogue Heritage Handloom & Silk Boutique",
-            "category": "Retail & Fashion",
-            "description": "Authentic Mysore silk sarees, Kanjivaram bridal silks, handcrafted linen kurtas, and custom embroidery tailored for celebrations and festivals.",
-            "address": "90, 80 Feet Road, Ideal Homes, RR Nagar",
-            "city": "Bengaluru",
-            "lat": 12.9020,
-            "lon": 77.5225,
-            "phone": "+91 98450 55443",
-            "email": "sales@vogueheritagesilks.com",
-            "website": "https://vogueheritagesilks.com",
-            "opening_hours": "Mon-Sun: 10:30 AM - 9:00 PM",
-            "image": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80",
-            "tags": "silk sarees, handloom, ethnic wear, bridal, fashion, boutique"
-        },
-        # 15. Bakery & Sweets 1
+        # 18. Gururaya Bakery (OSM node/7174826821)
         {
             "owner": owner_accounts[6],
-            "name": "Anand Traditional Sweets & Savouries",
+            "name": "Gururaya Bakery",
             "category": "Bakery & Sweets",
-            "description": "Pure ghee Mysore Pak, Kaju Katli, traditional Dharwad Peda, piping hot samosas, and regional festive savory snacks prepared fresh everyday.",
-            "address": "5, Kengeri Bus Terminal Ring Road",
+            "description": "Verified OpenStreetMap listing (node/7174826821). Traditional baked goods and snacks on 24th Cross Road, Banashankari 2nd Stage.",
+            "address": "24th Cross Road, Banashankari 2nd Stage (560070)",
             "city": "Bengaluru",
-            "lat": 12.9180,
-            "lon": 77.4810,
-            "phone": "+91 80 2861 2233",
-            "email": "orders@anandsweetsbengaluru.in",
-            "website": "https://anandsweetsbengaluru.in",
-            "opening_hours": "Mon-Sun: 8:30 AM - 10:00 PM",
-            "image": "https://images.unsplash.com/photo-1599785209707-a456fc1337bb?auto=format&fit=crop&w=800&q=80",
-            "tags": "sweets, mysore pak, snacks, savouries, mithai, festival"
+            "lat": 12.9238436,
+            "lon": 77.5688918,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+            "tags": "bakery, pastries, banashankari, osm-verified"
         },
-        # 16. Retail & Sports 1
+        # 19. Gold's Gym Ashokanagar (OSM node/4489717014)
         {
             "owner": owner_accounts[5],
-            "name": "Stride Sports & Activewear",
-            "category": "Retail & Fashion",
-            "description": "Authorized retailer for running shoes, badminton racquets, cricket gear, breathable activewear, and expert racquet stringing services.",
-            "address": "14, Banashankari 3rd Stage, Outer Ring Road",
+            "name": "Gold's Gym (Convent Road)",
+            "category": "Fitness & Gym",
+            "description": "Verified OpenStreetMap listing (node/4489717014). Full-facility gymnasium on Convent Road, Shanthala Nagar.",
+            "address": "No 2, Convent Road, Shanthala Nagar, Ashokanagar (560025)",
             "city": "Bengaluru",
-            "lat": 12.9230,
-            "lon": 77.5450,
-            "phone": "+91 98453 66778",
-            "email": "store@stridesports.in",
-            "website": "https://stridesports.in",
-            "opening_hours": "Mon-Sat: 10:00 AM - 9:30 PM",
-            "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
-            "tags": "shoes, sports, running, badminton, cricket, activewear"
+            "lat": 12.9665378,
+            "lon": 77.6037676,
+            "phone": "8041477626",
+            "email": None,
+            "website": None,
+            "opening_hours": "06:00-22:00",
+            "image": "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=800&q=80",
+            "tags": "gym, fitness, weights, cardio, ashokanagar, osm-verified"
+        },
+        # 20. L.J. Iyengar's Bakery (OSM node/5304601995)
+        {
+            "owner": owner_accounts[0],
+            "name": "L.J. Iyengar's Bakery",
+            "category": "Bakery & Sweets",
+            "description": "Verified OpenStreetMap listing (node/5304601995). Classic Bengaluru Iyengar bakery on 80 Feet Road, Girinagar.",
+            "address": "80 Feet Road, Girinagar, Ashoka Nagara (560050)",
+            "city": "Bengaluru",
+            "lat": 12.9388733,
+            "lon": 77.5526901,
+            "phone": None,
+            "email": None,
+            "website": None,
+            "opening_hours": None,
+            "image": "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+            "tags": "bakery, iyengar, snacks, girinagar, osm-verified"
         }
     ]
 
@@ -497,13 +499,13 @@ def seed_database():
     next_month = now + timedelta(days=30)
     next_two_months = now + timedelta(days=60)
 
-    # Offers for primary business ("The Bengaluru Bistro")
+    # Offers for primary demo business ("RR Vatika")
     bistro = seeded_businesses[0]
     db.add(Offer(
         business_id=bistro.id,
-        title="Weekend Rooftop Sunset Special: 20% Off All Pastas & Craft Mocktails",
-        description="Indulge in our signature hand-rolled pastas and artisanal drinks while soaking in the golden hour view. Valid Friday to Sunday.",
-        discount_code="SUNSET20",
+        title="Family Veg Thali & North Indian Dinner Combo: 20% Off",
+        description="Enjoy freshly prepared Punjabi curries, tandoori rotis, and Indo-Chinese starters with family & friends in RR Nagar.",
+        discount_code="RRVATIKA20",
         discount_percent=20.0,
         start_date=two_weeks_ago,
         end_date=next_month,
@@ -514,9 +516,9 @@ def seed_database():
     ))
     db.add(Offer(
         business_id=bistro.id,
-        title="Live Acoustic Jazz & Indie Night: Bengaluru Unplugged",
-        description="Join us this Saturday night for live sets by homegrown indie musicians, coupled with gourmet small plates and craft coffee.",
-        discount_code="JAZZNIGHT",
+        title="Weekend Community Food & Chaats Evening",
+        description="Join neighbors in Ideal Homes Layout this weekend for special festival thalis and warm filter beverages.",
+        discount_code="RRWEEKEND",
         discount_percent=10.0,
         start_date=now - timedelta(days=2),
         end_date=now + timedelta(days=10),
@@ -527,9 +529,9 @@ def seed_database():
     ))
     db.add(Offer(
         business_id=bistro.id,
-        title="Weekday Corporate Lunch Combo @ ₹299 Only",
-        description="Special 3-course executive meal box for tech professionals and teams around RR Nagar and Global Tech Village.",
-        discount_code="CORP299",
+        title="Weekday Executive Veg Lunch Thali Special @ ₹199",
+        description="Quick midday vegetarian thali combo for students and professionals around Rajarajeshwari Nagar.",
+        discount_code="RRLUNCH",
         discount_percent=15.0,
         start_date=two_weeks_ago,
         end_date=next_two_months,
@@ -538,18 +540,18 @@ def seed_database():
         clicks_count=21
     ))
 
-    # Offers for other businesses
+    # Offers for verified OpenStreetMap businesses
     offers_pool = [
-        (1, "Unlimited Filter Coffee with Ghee Masala Dosa Combo", "DOZALOVE", 15.0, False, "Every weekday morning 7am-10am. Pure South Indian breakfast bliss!"),
-        (2, "Buy 1 Artisanal Sourdough Loaf, Get 1 Cinnamon Roll Free", "SWEETROLL", 25.0, False, "Baked fresh every morning at 7:30 AM."),
-        (4, "Flat 15% Off on All Farm-Fresh Organic Millets & Cold Pressed Oils", "ORGANIC15", 15.0, False, "Direct from Karnataka certified farmers."),
-        (6, "Full Hair Spa + Scalp Detox Treatment at ₹799 (Flat 35% Off)", "GLOW35", 35.0, False, "Pamper yourself with our signature hair care package."),
+        (1, "Classic Benne Masala Dosa + Filter Coffee Morning Special", "VBMORNING", 15.0, False, "Authentic heritage South Indian breakfast in Basavanagudi."),
+        (2, "Buy Any Signature Craft Mocktail, Get 25% Off Appetizers", "BOARDING25", 25.0, False, "Evening cafe special at Jayanagar 3rd Block."),
+        (4, "Fresh Produce & Pantry Staples Weekend Bundle — 15% Off", "FRESH15", 15.0, False, "Valid on fresh fruits, greens, and daily grocery essentials on Dr. Vishnuvardhan Road."),
+        (6, "Hair Spa & Grooming Styling Package — Flat 30% Off", "NATURALS30", 30.0, False, "Available on weekdays at Ideal Homes Layout, RR Nagar."),
         (8, "1 Month Free on Annual Gym & Crossfit Membership", "FIT2026", 20.0, False, "Includes 2 complimentary personal trainer sessions and nutrition chart."),
-        (10, "Free Laptop Diagnostic Check & Internal Thermal Cleaning", "TECHCLEAN", 50.0, False, "Speed up your work laptop in under 45 minutes."),
-        (11, "Buy 1 Artisanal Pour-over, Get 1 Cinnamon Roll Free", "BREWROLL", 20.0, False, "Roasted fresh daily. Perfect for students and work-from-cafe neighbors!"),
-        (12, "Student & Neighbor Benne Dosa + Filter Coffee @ ₹79", "RNSIT79", 25.0, False, "Authentic Davangere butter dosa with strong degree coffee."),
-        (13, "Flat 15% Off Organic Millets & Cold Pressed Mustard Oil", "NANDI15", 15.0, False, "Direct from certified local Karnataka farm cooperatives."),
-        (14, "Weekend Super Mart Discount: Flat ₹150 Off on ₹999", "BASKET150", 15.0, False, "All groceries, daily essentials, and imported gourmet snacks.")
+        (10, "Laptop & Electronics Upgrade Festive Offer — Up to 20% Off", "CROMA20", 20.0, False, "Special pricing on selected accessories and computing gear at Mysore Road."),
+        (11, "Family Multicuisine Dinner Combo — Flat 15% Off", "MANTRA15", 15.0, False, "Dine-in and takeaway special at Banashankari 2nd Stage."),
+        (12, "Evening Indian Platter & Kebab Combo @ 20% Off", "AYDA20", 20.0, False, "Available daily after 6:00 PM opposite BDA Complex."),
+        (13, "Monthly Grocery Basket Saver — Flat 15% Off on ₹999+", "BTM15", 15.0, False, "All household pantry essentials in BTM Layout."),
+        (16, "Warm Bakery Tea-Time Box: Puffs & Pastries 20% Off", "SLV20", 20.0, False, "Freshly baked snacks every evening in Banashankari 1st Stage.")
     ]
 
     for b_idx, title, code, pct, is_ev, desc in offers_pool:
@@ -571,39 +573,39 @@ def seed_database():
     db.commit()
 
     print("Seeding customer reviews with ML sentiment classification...")
-    # Curated realistic reviews with express comments
+    # Sample reviews mapped cleanly to verified OpenStreetMap businesses
     sample_reviews = [
-        # Reviews for The Bengaluru Bistro
-        (bistro.id, 0, 5, "Unbelievable sunset view and artisanal pizza!", "The rooftop ambience in the evening is truly unmatched in South Bangalore. The wood-fired truffle pizza and iced filter coffee were top notch! Friendly staff too."),
-        (bistro.id, 1, 5, "Cozy atmosphere and great music", "Perfect place to work on laptop in the afternoon and chill with friends by evening. Fast wifi, polite staff, and delicious aglio olio pasta!"),
-        (bistro.id, 2, 4, "Great food, slightly busy on weekends", "We had a wonderful dinner here last Friday. The rooftop breeze is lovely. Only slight wait time for a table, but the food quality made up for it."),
-        (bistro.id, 3, 5, "Best cafe experience in RR Nagar", "Visited for their live acoustic jazz night. Exceptional vibes, delicious dessert platter, and courteous management. Highly recommend!"),
-        (bistro.id, 4, 2, "A bit noisy and delayed dessert", "Food tasted nice but the service was slow because it was very crowded on Saturday night. Waited 25 minutes for dessert. Hope they improve staffing."),
-        (bistro.id, 5, 5, "Outstanding tiramisu and warm hospitality", "One of the best tiramisus I have had in Bangalore. Vikram and the team take great personal care of guests. Will definitely visit again!"),
-        (bistro.id, 6, 4, "Loved the iced cold brew", "Smooth specialty coffee and very clean hygiene standards. Beautiful interior decor."),
+        # Reviews for RR Vatika (index 0)
+        (bistro.id, 0, 5, "Great vegetarian family dining in RR Nagar!", "Delicious North Indian curries and fresh tandoori rotis on 9th Main Road. Friendly staff and neat ambience!"),
+        (bistro.id, 1, 5, "Clean vegetarian menu and tasty starters", "Consistent food quality across Indian and Chinese dishes. Very convenient neighborhood location in Ideal Homes Layout."),
+        (bistro.id, 2, 4, "Good family dinner spot, busy on weekends", "Wonderful variety of vegetarian dishes and reasonable prices. Slightly crowded on Saturday evening."),
+        (bistro.id, 3, 5, "Favorite veg restaurant around Ideal Homes", "Quick table service and generous portions. Highly recommend for family dinners."),
+        (bistro.id, 4, 2, "Slow service during Sunday rush", "Food tasted fine, though waiting time on Sunday evening was longer than expected."),
+        (bistro.id, 5, 5, "Warm hospitality and wholesome meals", "Great paneer dishes and clean dining area. Will definitely visit again!"),
+        (bistro.id, 6, 4, "Reliable neighborhood veg spot", "Tasty food and hygienic kitchen standards."),
 
-        # Reviews for Udupi Grand Sagar
-        (seeded_businesses[1].id, 1, 5, "Legendary crispy ghee roast dosa", "Always consistent taste! The coconut chutney and piping hot sambar with crisp dosa is unbeatable. Quick service."),
-        (seeded_businesses[1].id, 2, 5, "Authentic breakfast favorite", "Best filter coffee in the area. Pocket friendly prices and super clean kitchen."),
-        (seeded_businesses[1].id, 3, 3, "Very crowded on Sunday mornings", "Food is tasty but standing in long queue during peak breakfast hours is tiring."),
+        # Reviews for Vidyarthi Bhavan (index 1)
+        (seeded_businesses[1].id, 1, 5, "Legendary crispy masala dosa", "Iconic taste in Basavanagudi! The crispy dosa and rich chutney remain unmatched."),
+        (seeded_businesses[1].id, 2, 5, "Authentic heritage breakfast favorite", "Unbeatable filter coffee and warm traditional service in Gandhi Bazaar."),
+        (seeded_businesses[1].id, 3, 3, "Long weekend queue", "Delicious food, but expect a wait during Sunday morning rush hours."),
 
-        # Reviews for Green Valley Organic Mart
-        (seeded_businesses[4].id, 0, 5, "Genuine organic produce", "The spinach and heirloom tomatoes stay fresh for over a week! Very helpful staff and transparent pricing."),
-        (seeded_businesses[4].id, 2, 5, "Great selection of millets and cold pressed oils", "Supermarket is well organized and staff helped me pick cold pressed sesame oil. Excellent quality."),
-        (seeded_businesses[4].id, 4, 2, "Slightly expensive compared to normal market", "Quality is good but the prices on organic exotic vegetables are higher than expected."),
+        # Reviews for Reliance Fresh Dr. Vishnuvardhan Rd (index 4)
+        (seeded_businesses[4].id, 0, 5, "Convenient daily produce stop", "Well-stocked neighborhood supermarket for morning vegetables and dairy."),
+        (seeded_businesses[4].id, 2, 5, "Quick billing and good staples", "Clean aisles and reliable fresh produce selection."),
+        (seeded_businesses[4].id, 4, 2, "Evening billing queue was slow", "Good inventory but only one counter was open during peak evening rush."),
 
-        # Reviews for Glow & Grace Salon
-        (seeded_businesses[6].id, 1, 5, "Amazing haircut and spa treatment", "Stylist gave me the exact layered cut I requested. Professional salon products and relaxing head massage. 10/10!"),
-        (seeded_businesses[6].id, 3, 4, "Clean and hygienic salon", "Courteous beauticians, sanitised tools, and relaxing ambience. Will return."),
-        (seeded_businesses[6].id, 5, 1, "Disappointed with waiting time", "Had a confirmed appointment at 3 PM but had to wait for 30 minutes before stylist was free. Poor scheduling."),
+        # Reviews for Naturals Salon RR Nagar (index 6)
+        (seeded_businesses[6].id, 1, 5, "Great haircut and styling experience", "Courteous stylists and very hygienic grooming station in RR Nagar."),
+        (seeded_businesses[6].id, 3, 4, "Clean salon and helpful staff", "Easy to locate on Kenchenahalli Main Road with solid grooming services."),
+        (seeded_businesses[6].id, 5, 1, "Had to wait past appointment slot", "Quality service once seated, but scheduling ran 25 minutes late."),
 
-        # Reviews for IronCore Fitness
-        (seeded_businesses[8].id, 0, 5, "Best functional gym in Bangalore", "Top tier equipment, motivating trainers, and energetic community. Down 5 kgs in two months!"),
-        (seeded_businesses[8].id, 2, 4, "Great trainers and spacious floor", "Clean shower rooms and modern weights. Crossfit sessions in the morning are super intense."),
+        # Reviews for Ambience Gym (index 8)
+        (seeded_businesses[8].id, 0, 5, "Great strength training setup on Dr. Vishnuvardhan Rd", "Solid free weights, friendly workout community, and convenient Subramanyapura location."),
+        (seeded_businesses[8].id, 2, 4, "Energetic gym atmosphere", "Good weights and functional space on the second floor."),
 
-        # Reviews for TechFix Express
-        (seeded_businesses[10].id, 1, 5, "Screen replaced in 40 minutes!", "Saved my MacBook Pro screen after I dropped it. Honest technicians and fair pricing with warranty card."),
-        (seeded_businesses[10].id, 3, 2, "Repair took a day longer than promised", "They fixed the keyboard issue properly, but part delivery was delayed by one full day.")
+        # Reviews for Cromā Mysore Road (index 10)
+        (seeded_businesses[10].id, 1, 5, "Helpful staff for laptop comparison", "Clean showroom on Mysore Road with wide range of laptops and appliances."),
+        (seeded_businesses[10].id, 3, 2, "Accessory was out of stock", "Good store layout, though the specific adapter I needed was unavailable.")
     ]
 
     for b_id, cust_idx, rating, title, comment in sample_reviews:

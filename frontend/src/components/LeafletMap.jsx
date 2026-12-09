@@ -61,12 +61,14 @@ export default function LeafletMap({
   pickerMode = false,
   pickedCoords = null,
   onCoordsPicked = () => {},
+  routeCoords = null,
   className = "h-[450px] w-full rounded-2xl shadow-inner"
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markersRef = useRef({});
   const pickerMarkerRef = useRef(null);
+  const routeLayerRef = useRef(null);
 
   // 1. Initialize Map
   useEffect(() => {
@@ -186,6 +188,14 @@ export default function LeafletMap({
           <a href="/business/${b.id}" class="popup-button" style="display: block; width: 100%; text-align: center; background-color: #2563eb !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 800; font-size: 12px; padding: 9px 12px; border-radius: 10px; text-decoration: none; margin-top: 6px; box-shadow: 0 2px 5px rgba(37,99,235,0.35);">
             <span style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 800;">View Store Details →</span>
           </a>
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${b.latitude},${b.longitude}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #0d9488; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
+              Start Journey
+            </a>
+            <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${b.latitude},${b.longitude}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #1e293b; color: #5eead4 !important; -webkit-text-fill-color: #5eead4 !important; border: 1px solid #0f766e; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
+              Street View
+            </a>
+          </div>
         </div>
       `;
 
@@ -217,6 +227,38 @@ export default function LeafletMap({
     map.panTo(marker.getLatLng(), { animate: true, duration: 0.5 });
     marker.openPopup();
   }, [selectedBusinessId]);
+
+  // 5. Render in-map OSRM route polyline when routeCoords changes
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    if (routeLayerRef.current) {
+      routeLayerRef.current.remove();
+      routeLayerRef.current = null;
+    }
+
+    if (Array.isArray(routeCoords) && routeCoords.length > 1) {
+      const glowLine = L.polyline(routeCoords, {
+        color: '#06b6d4',
+        weight: 9,
+        opacity: 0.28,
+        lineJoin: 'round',
+        lineCap: 'round'
+      });
+      const mainLine = L.polyline(routeCoords, {
+        color: '#14b8a6',
+        weight: 4.5,
+        opacity: 0.95,
+        lineJoin: 'round',
+        lineCap: 'round'
+      });
+
+      const layerGroup = L.layerGroup([glowLine, mainLine]).addTo(map);
+      routeLayerRef.current = layerGroup;
+      map.fitBounds(mainLine.getBounds(), { padding: [45, 45], maxZoom: 16 });
+    }
+  }, [routeCoords]);
 
   return (
     <div className="relative w-full h-full">

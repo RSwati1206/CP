@@ -5,6 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import LeafletMap from '../components/LeafletMap';
 import DealBadge from '../components/DealBadge';
 import ScrollReveal from '../components/ScrollReveal';
+import {
+  fetchOsrmDirections,
+  getGoogleMapsJourneyUrl,
+  getGoogleStreetViewUrl
+} from '../utils/mapLinks';
 import { 
   Search, 
   MapPin, 
@@ -14,7 +19,10 @@ import {
   ArrowRight, 
   Store,
   ChevronRight,
-  Flame
+  Flame,
+  Navigation,
+  Eye,
+  ExternalLink
 } from 'lucide-react';
 
 const CATEGORIES = [
@@ -34,12 +42,14 @@ export default function CustomerDashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [radiusKm, setRadiusKm] = useState('15');
+  const [radiusKm, setRadiusKm] = useState('25');
   const [sortBy, setSortBy] = useState('distance');
   
   // Coordinates (default: RNSIT / RR Nagar Bengaluru)
-  const [userCoords, setUserCoords] = useState({ lat: 12.8988, lng: 77.5186 });
+  const [userCoords, setUserCoords] = useState({ lat: 12.8988, lng: 77.5186, isLiveGps: false });
   const [selectedBusinessId, setSelectedBusinessId] = useState(null);
+  const [mapRoute, setMapRoute] = useState(null);
+  const [routeLoading, setRouteLoading] = useState(false);
 
   // Recommendations
   const [recommendations, setRecommendations] = useState({
@@ -83,7 +93,7 @@ export default function CustomerDashboard() {
 
   useEffect(() => {
     fetchBusinesses();
-  }, [selectedCategory, radiusKm, sortBy]);
+  }, [selectedCategory, radiusKm, sortBy, userCoords]);
 
   useEffect(() => {
     fetchRecommendations();
@@ -100,13 +110,36 @@ export default function CustomerDashboard() {
         (pos) => {
           setUserCoords({
             lat: pos.coords.latitude,
-            lng: pos.coords.longitude
+            lng: pos.coords.longitude,
+            isLiveGps: true
           });
+          setSortBy('distance');
+          setMapRoute(null);
         },
         (err) => {
           console.warn("Geolocation denied or unavailable, keeping Bengaluru default:", err);
         }
       );
+    }
+  };
+
+  const selectedBusiness = businesses.find((b) => b.id === selectedBusinessId) || businesses[0] || null;
+
+  const handleShowDirectionsOnMap = async (targetBiz) => {
+    if (!targetBiz) return;
+    setSelectedBusinessId(targetBiz.id);
+    if (mapRoute && mapRoute.businessId === targetBiz.id) {
+      setMapRoute(null);
+      return;
+    }
+    setRouteLoading(true);
+    try {
+      const route = await fetchOsrmDirections(userCoords.lat, userCoords.lng, targetBiz.latitude, targetBiz.longitude);
+      setMapRoute({ ...route, businessId: targetBiz.id });
+    } catch (err) {
+      console.error("Failed to fetch directions:", err);
+    } finally {
+      setRouteLoading(false);
     }
   };
 
@@ -320,7 +353,8 @@ export default function CustomerDashboard() {
                   <option value="3">Within 3 km</option>
                   <option value="5">Within 5 km</option>
                   <option value="10">Within 10 km</option>
-                  <option value="15">Within 15 km (Greater Area)</option>
+                  <option value="15">Within 15 km</option>
+                  <option value="25">Within 25 km (Metro Bengaluru)</option>
                   <option value="50">All Bengaluru</option>
                 </select>
 
@@ -381,19 +415,83 @@ export default function CustomerDashboard() {
                 selectedBusinessId={selectedBusinessId}
                 onSelectBusiness={(id) => {
                   setSelectedBusinessId(id);
+                  setMapRoute(null);
                   const el = document.getElementById(`biz-card-${id}`);
                   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }}
                 centerCoords={userCoords}
+                routeCoords={mapRoute?.coordinates || null}
                 className="h-[520px] w-full rounded-2xl"
               />
 
               <div className="p-2 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                <span>💡 Click any pin to inspect deals & reviews</span>
+                <span>💡 Click any pin for directions, Street View & deals</span>
                 <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
                   <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block animate-pulse"></span> You are here
                 </span>
               </div>
+
+              {/* Selected Place Quick Navigation Panel */}
+              {selectedBusiness && (
+                <div className="mt-2 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-teal-500/30 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                        Selected Place · {selectedBusiness.category}
+                      </span>
+                      <h4 className="font-extrabold text-sm text-slate-900 dark:text-white truncate">
+                        {selectedBusiness.name}
+                      </h4>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">
+                        {selectedBusiness.address}
+                      </p>
+                    </div>
+
+                    {mapRoute && mapRoute.businessId === selectedBusiness.id ? (
+                      <span className="shrink-0 px-2.5 py-1 rounded-lg bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-500/40 text-xs font-bold">
+                        {mapRoute.distanceKm} km · ~{mapRoute.durationMin} min drive
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        {selectedBusiness.distance_km} km straight-line
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleShowDirectionsOnMap(selectedBusiness)}
+                      disabled={routeLoading}
+                      className="flex-1 min-w-[125px] py-2 px-3 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-teal-300 border border-slate-300 dark:border-teal-500/35 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <Navigation className="w-3.5 h-3.5 shrink-0" />
+                      {routeLoading ? 'Routing...' : (mapRoute?.businessId === selectedBusiness.id ? 'Hide Directions' : 'Show Directions')}
+                    </button>
+
+                    <a
+                      href={getGoogleStreetViewUrl(selectedBusiness.latitude, selectedBusiness.longitude)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-w-[125px] py-2 px-3 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-300 dark:border-cyan-500/35 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Eye className="w-3.5 h-3.5 shrink-0" />
+                      Show Street View
+                    </a>
+
+                    <a
+                      href={getGoogleMapsJourneyUrl(selectedBusiness.latitude, selectedBusiness.longitude, userCoords)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-w-[140px] py-2 px-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                    >
+                      <Navigation className="w-3.5 h-3.5 shrink-0" />
+                      Start Journey
+                      <ExternalLink className="w-3 h-3 shrink-0 opacity-90" />
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Business Cards List Column */}

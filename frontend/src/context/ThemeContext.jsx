@@ -8,11 +8,11 @@ export function ThemeProvider({ children }) {
     if (saved === 'dark' || saved === 'light') {
       return saved;
     }
-    // Default to OS preference
-    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
+    // Default to OS preference, falling back to dark navy theme
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light';
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {
