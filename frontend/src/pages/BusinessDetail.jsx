@@ -8,7 +8,7 @@ import {
   fetchOsrmDirections,
   getCurrentBrowserLocation,
   getGoogleMapsJourneyUrl,
-  getGoogleStreetViewUrl
+  resolveStreetView
 } from '../utils/mapLinks';
 import { 
   Star, 
@@ -55,11 +55,28 @@ export default function BusinessDetail() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
 
-  // Map directions state (free OSRM + geolocation)
+  // Map directions & Street View state (free OSRM + geolocation)
   const [userOrigin, setUserOrigin] = useState(null);
   const [directionsRoute, setDirectionsRoute] = useState(null);
   const [directionsLoading, setDirectionsLoading] = useState(false);
   const [directionsError, setDirectionsError] = useState('');
+  const [streetViewInfo, setStreetViewInfo] = useState(null);
+  const [streetViewError, setStreetViewError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setStreetViewInfo(null);
+    setStreetViewError('');
+    if (business?.latitude && business?.longitude) {
+      resolveStreetView(business.latitude, business.longitude).then((info) => {
+        if (!active) return;
+        setStreetViewInfo(info);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [business?.id, business?.latitude, business?.longitude]);
 
   const handleShowDirections = async () => {
     if (!business) return;
@@ -599,16 +616,40 @@ export default function BusinessDetail() {
                 {directionsLoading ? 'Routing...' : (directionsRoute ? 'Hide Route' : 'Show Directions')}
               </button>
 
-              <a
-                href={getGoogleStreetViewUrl(business.latitude, business.longitude)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-200 dark:border-cyan-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <Eye className="w-3.5 h-3.5 shrink-0" />
-                Show Street View
-              </a>
+              {streetViewInfo?.available ? (
+                <a
+                  href={streetViewInfo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Facing storefront from ${streetViewInfo.roadName} (${streetViewInfo.heading}°)`}
+                  className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-200 dark:border-cyan-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  Show Street View
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setStreetViewError(streetViewInfo?.reason || 'Resolving street-level panorama...')}
+                  className="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  Show Street View
+                </button>
+              )}
             </div>
+
+            {streetViewInfo?.available && (
+              <p className="text-[10px] text-slate-500 dark:text-cyan-300/75 font-medium">
+                Street View anchored on {streetViewInfo.roadName} ({streetViewInfo.snapDistanceMeters}m away, facing {streetViewInfo.heading}°)
+              </p>
+            )}
+
+            {(streetViewError || (streetViewInfo && !streetViewInfo.available)) && (
+              <div className="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/40 text-[11px] text-amber-800 dark:text-amber-300 font-medium">
+                {streetViewError || streetViewInfo.reason}
+              </div>
+            )}
 
             <a
               href={getGoogleMapsJourneyUrl(business.latitude, business.longitude, userOrigin)}

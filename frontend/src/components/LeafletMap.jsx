@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { getGoogleMapsJourneyUrl, resolveStreetView } from '../utils/mapLinks';
 
 // Fix Leaflet's default icon paths in bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -189,17 +190,52 @@ export default function LeafletMap({
             <span style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 800;">View Store Details →</span>
           </a>
           <div style="display: flex; gap: 6px; margin-top: 6px;">
-            <a href="https://www.google.com/maps/dir/?api=1&destination=${b.latitude},${b.longitude}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #0d9488; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
+            <a href="${getGoogleMapsJourneyUrl(b.latitude, b.longitude)}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #0d9488; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
               Start Journey
             </a>
-            <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${b.latitude},${b.longitude}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #1e293b; color: #5eead4 !important; -webkit-text-fill-color: #5eead4 !important; border: 1px solid #0f766e; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
+            <a href="#" data-sv-btn="${b.id}" style="flex: 1; text-align: center; background-color: #1e293b; color: #5eead4 !important; -webkit-text-fill-color: #5eead4 !important; border: 1px solid #0f766e; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
               Street View
             </a>
           </div>
+          <div data-sv-status="${b.id}" style="font-size: 10px; color: #fbbf24; margin-top: 4px; display: none;"></div>
         </div>
       `;
 
       marker.bindPopup(popupHtml);
+
+      marker.on('popupopen', () => {
+        const popupEl = marker.getPopup()?.getElement();
+        if (!popupEl) return;
+        const svBtn = popupEl.querySelector(`[data-sv-btn="${b.id}"]`);
+        const svStatus = popupEl.querySelector(`[data-sv-status="${b.id}"]`);
+        if (!svBtn) return;
+
+        svBtn.textContent = 'Checking View...';
+        resolveStreetView(b.latitude, b.longitude).then((info) => {
+          if (info.available) {
+            svBtn.setAttribute('href', info.url);
+            svBtn.setAttribute('target', '_blank');
+            svBtn.setAttribute('rel', 'noopener noreferrer');
+            svBtn.textContent = 'Street View';
+            svBtn.onclick = null;
+            if (svStatus) {
+              svStatus.style.display = 'none';
+            }
+          } else {
+            svBtn.setAttribute('href', '#');
+            svBtn.removeAttribute('target');
+            svBtn.textContent = 'No Street View';
+            svBtn.style.opacity = '0.7';
+            svBtn.onclick = (e) => {
+              e.preventDefault();
+            };
+            if (svStatus) {
+              svStatus.textContent = info.reason;
+              svStatus.style.display = 'block';
+            }
+          }
+        });
+      });
 
       marker.on('click', () => {
         onSelectBusiness(b.id);

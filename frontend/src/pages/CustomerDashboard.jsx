@@ -8,7 +8,7 @@ import ScrollReveal from '../components/ScrollReveal';
 import {
   fetchOsrmDirections,
   getGoogleMapsJourneyUrl,
-  getGoogleStreetViewUrl
+  resolveStreetView
 } from '../utils/mapLinks';
 import { 
   Search, 
@@ -50,6 +50,8 @@ export default function CustomerDashboard() {
   const [selectedBusinessId, setSelectedBusinessId] = useState(null);
   const [mapRoute, setMapRoute] = useState(null);
   const [routeLoading, setRouteLoading] = useState(false);
+  const [streetViewInfo, setStreetViewInfo] = useState(null);
+  const [streetViewError, setStreetViewError] = useState('');
 
   // Recommendations
   const [recommendations, setRecommendations] = useState({
@@ -124,6 +126,21 @@ export default function CustomerDashboard() {
   };
 
   const selectedBusiness = businesses.find((b) => b.id === selectedBusinessId) || businesses[0] || null;
+
+  useEffect(() => {
+    let active = true;
+    setStreetViewInfo(null);
+    setStreetViewError('');
+    if (selectedBusiness?.latitude && selectedBusiness?.longitude) {
+      resolveStreetView(selectedBusiness.latitude, selectedBusiness.longitude).then((info) => {
+        if (!active) return;
+        setStreetViewInfo(info);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [selectedBusiness?.id, selectedBusiness?.latitude, selectedBusiness?.longitude]);
 
   const handleShowDirectionsOnMap = async (targetBiz) => {
     if (!targetBiz) return;
@@ -469,15 +486,27 @@ export default function CustomerDashboard() {
                       {routeLoading ? 'Routing...' : (mapRoute?.businessId === selectedBusiness.id ? 'Hide Directions' : 'Show Directions')}
                     </button>
 
-                    <a
-                      href={getGoogleStreetViewUrl(selectedBusiness.latitude, selectedBusiness.longitude)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 min-w-[125px] py-2 px-3 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-300 dark:border-cyan-500/35 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      <Eye className="w-3.5 h-3.5 shrink-0" />
-                      Show Street View
-                    </a>
+                    {streetViewInfo?.available ? (
+                      <a
+                        href={streetViewInfo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Facing storefront from ${streetViewInfo.roadName} (${streetViewInfo.heading}°)`}
+                        className="flex-1 min-w-[125px] py-2 px-3 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-300 dark:border-cyan-500/35 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
+                        Show Street View
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setStreetViewError(streetViewInfo?.reason || 'Resolving street-level panorama...')}
+                        className="flex-1 min-w-[125px] py-2 px-3 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
+                        Show Street View
+                      </button>
+                    )}
 
                     <a
                       href={getGoogleMapsJourneyUrl(selectedBusiness.latitude, selectedBusiness.longitude, userCoords)}
@@ -490,6 +519,12 @@ export default function CustomerDashboard() {
                       <ExternalLink className="w-3 h-3 shrink-0 opacity-90" />
                     </a>
                   </div>
+
+                  {(streetViewError || (streetViewInfo && !streetViewInfo.available)) && (
+                    <p className="text-[11px] text-amber-700 dark:text-amber-300 font-medium">
+                      {streetViewError || streetViewInfo.reason}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
