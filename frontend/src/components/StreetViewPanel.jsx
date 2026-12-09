@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RotateCcw, RotateCw, Compass, Map as MapIcon, ExternalLink, AlertTriangle } from 'lucide-react';
+import { API_BASE } from '../services/api';
 
 /**
  * Displays real Google Street View imagery (via backend /api/maps/streetview proxy)
@@ -56,7 +57,7 @@ export default function StreetViewPanel({
   }
 
   const normalizedHeading = ((Math.round(heading) % 360) + 360) % 360;
-  const imageSrc = `/api/maps/streetview/image?pano_id=${encodeURIComponent(streetView.pano_id)}&heading=${normalizedHeading}&pitch=0&fov=85`;
+  const imageSrc = `${API_BASE}/maps/streetview/image?pano_id=${encodeURIComponent(streetView.pano_id)}&heading=${normalizedHeading}&pitch=0&fov=85`;
 
   return (
     <div className={`${className} relative overflow-hidden bg-slate-950 border border-teal-500/35`}>

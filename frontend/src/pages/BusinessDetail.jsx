@@ -627,6 +627,7 @@ export default function BusinessDetail() {
                 businesses={[business]}
                 userCoords={liveCoords}
                 userAddress={liveAddress}
+                onOpenStreetView={() => handleShowStreetView()}
                 centerCoords={{ lat: business.latitude, lng: business.longitude }}
                 zoom={15}
                 routeCoords={directionsRoute?.coordinates || null}

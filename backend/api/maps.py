@@ -1,3 +1,4 @@
+import os
 import math
 import json
 import urllib.request
@@ -7,6 +8,10 @@ from flask import Blueprint, request, jsonify, Response
 from backend.config import Config
 
 maps_bp = Blueprint('maps', __name__, url_prefix='/api/maps')
+
+
+def _get_google_api_key():
+    return (os.getenv("GOOGLE_MAPS_API_KEY") or Config.GOOGLE_MAPS_API_KEY or "").strip()
 
 
 def _haversine_meters(lat1, lng1, lat2, lng2):
@@ -63,7 +68,7 @@ def _parse_coord(val, name, min_val, max_val):
 @maps_bp.route('/config', methods=['GET'])
 def maps_config():
     """Returns non-secret map configuration status for frontend feature detection."""
-    configured = bool(Config.GOOGLE_MAPS_API_KEY)
+    configured = bool(_get_google_api_key())
     return jsonify({
         "google_maps_configured": configured,
         "required_apis": [
@@ -83,7 +88,7 @@ def reverse_geocode():
     if err1 or err2:
         return jsonify({"error": err1 or err2}), 400
 
-    api_key = Config.GOOGLE_MAPS_API_KEY
+    api_key = _get_google_api_key()
     if api_key:
         try:
             url = (
@@ -142,7 +147,7 @@ def get_directions():
     if mode not in ('driving', 'walking', 'cycling'):
         return jsonify({"error": "Invalid mode. Must be driving, walking, or cycling."}), 400
 
-    api_key = Config.GOOGLE_MAPS_API_KEY
+    api_key = _get_google_api_key()
     if api_key:
         google_mode = 'bicycling' if mode == 'cycling' else mode
         try:
@@ -210,7 +215,7 @@ def streetview_metadata():
     if err1 or err2:
         return jsonify({"error": err1 or err2}), 400
 
-    api_key = Config.GOOGLE_MAPS_API_KEY
+    api_key = _get_google_api_key()
     if not api_key:
         return jsonify({
             "configured": False,
@@ -233,6 +238,15 @@ def streetview_metadata():
         )
         meta = json.loads(urllib.request.urlopen(url, timeout=10).read().decode())
         status = meta.get("status")
+        if status in ("REQUEST_DENIED", "OVER_QUERY_LIMIT", "INVALID_REQUEST"):
+            detail = meta.get("error_message") or status
+            return jsonify({
+                "configured": True,
+                "available": False,
+                "status": status,
+                "error": "GOOGLE_STREETVIEW_API_ERROR",
+                "message": f"Google Street View API error ({status}): {detail}"
+            }), 200
         if status != "OK" or not meta.get("pano_id") or not meta.get("location"):
             return jsonify({
                 "configured": True,
@@ -291,7 +305,7 @@ def streetview_metadata():
 @maps_bp.route('/streetview/image', methods=['GET'])
 def streetview_image_proxy():
     """Proxies Google Street View Static imagery server-side without exposing GOOGLE_MAPS_API_KEY."""
-    api_key = Config.GOOGLE_MAPS_API_KEY
+    api_key = _get_google_api_key()
     if not api_key:
         return jsonify({"error": "GOOGLE_MAPS_API_KEY is not configured."}), 503
 
