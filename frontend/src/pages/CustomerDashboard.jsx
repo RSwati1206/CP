@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LeafletMap from '../components/LeafletMap';
-import StreetViewPanel from '../components/StreetViewPanel';
 import DealBadge from '../components/DealBadge';
 import ScrollReveal from '../components/ScrollReveal';
 import { useLiveLocation } from '../hooks/useLiveLocation';
@@ -22,7 +21,6 @@ import {
   ChevronRight,
   Flame,
   Navigation,
-  Eye,
   ExternalLink
 } from 'lucide-react';
 
@@ -60,9 +58,6 @@ export default function CustomerDashboard() {
   const [mapRoute, setMapRoute] = useState(null);
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState('');
-  const [showStreetView, setShowStreetView] = useState(false);
-  const [streetViewInfo, setStreetViewInfo] = useState(null);
-  const [streetViewLoading, setStreetViewLoading] = useState(false);
 
   // Recommendations
   const [recommendations, setRecommendations] = useState({
@@ -127,33 +122,8 @@ export default function CustomerDashboard() {
   const selectedBusiness = businesses.find((b) => b.id === selectedBusinessId) || businesses[0] || null;
 
   useEffect(() => {
-    setShowStreetView(false);
-    setStreetViewInfo(null);
     setRouteError('');
   }, [selectedBusiness?.id]);
-
-  const handleShowStreetView = async (targetBiz = selectedBusiness) => {
-    if (!targetBiz) return;
-    setSelectedBusinessId(targetBiz.id);
-    if (showStreetView && targetBiz.id === selectedBusiness?.id) {
-      setShowStreetView(false);
-      return;
-    }
-    setShowStreetView(true);
-    setStreetViewLoading(true);
-    try {
-      const info = await api.getStreetView(targetBiz.latitude, targetBiz.longitude);
-      setStreetViewInfo(info);
-    } catch (err) {
-      setStreetViewInfo({
-        configured: true,
-        available: false,
-        message: err.message || 'Street View is not available for this location.',
-      });
-    } finally {
-      setStreetViewLoading(false);
-    }
-  };
 
   const handleShowDirectionsOnMap = async (targetBiz, modeOverride = travelMode, forceRefresh = false) => {
     if (!targetBiz) return;
@@ -170,7 +140,6 @@ export default function CustomerDashboard() {
     }
     setRouteLoading(true);
     setRouteError('');
-    setShowStreetView(false);
     try {
       const route = await api.getDirections({
         originLat: userCoords.lat,
@@ -468,36 +437,25 @@ export default function CustomerDashboard() {
                 </span>
               </div>
 
-              {showStreetView && selectedBusiness ? (
-                <StreetViewPanel
-                  streetView={streetViewInfo}
-                  loading={streetViewLoading}
-                  businessName={selectedBusiness.name}
-                  onClose={() => setShowStreetView(false)}
-                  className="h-[520px] w-full rounded-2xl"
-                />
-              ) : (
-                <LeafletMap
-                  businesses={businesses}
-                  selectedBusinessId={selectedBusinessId}
-                  onSelectBusiness={(id) => {
-                    setSelectedBusinessId(id);
-                    setMapRoute(null);
-                    setRouteError('');
-                    const el = document.getElementById(`biz-card-${id}`);
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  }}
-                  onOpenStreetView={(biz) => handleShowStreetView(biz)}
-                  userCoords={userCoords}
-                  userAddress={userAddress}
-                  centerCoords={userCoords || BENGALURU_VIEWPORT_CENTER}
-                  routeCoords={mapRoute?.coordinates || null}
-                  className="h-[520px] w-full rounded-2xl"
-                />
-              )}
+              <LeafletMap
+                businesses={businesses}
+                selectedBusinessId={selectedBusinessId}
+                onSelectBusiness={(id) => {
+                  setSelectedBusinessId(id);
+                  setMapRoute(null);
+                  setRouteError('');
+                  const el = document.getElementById(`biz-card-${id}`);
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }}
+                userCoords={userCoords}
+                userAddress={userAddress}
+                centerCoords={userCoords || BENGALURU_VIEWPORT_CENTER}
+                routeCoords={mapRoute?.coordinates || null}
+                className="h-[520px] w-full rounded-2xl"
+              />
 
               <div className="p-2 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                <span>💡 Click any pin for directions, Street View & deals</span>
+                <span>💡 Click any pin for directions & deals</span>
                 <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
                   {userCoords ? (
                     <>
@@ -570,16 +528,6 @@ export default function CustomerDashboard() {
                     >
                       <Navigation className="w-3.5 h-3.5 shrink-0" />
                       {routeLoading ? 'Routing...' : (mapRoute?.businessId === selectedBusiness.id ? 'Hide Directions' : 'Show Directions')}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleShowStreetView(selectedBusiness)}
-                      disabled={streetViewLoading}
-                      className="flex-1 min-w-[125px] py-2 px-3 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-slate-300 dark:border-cyan-500/35 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
-                    >
-                      <Eye className="w-3.5 h-3.5 shrink-0" />
-                      {showStreetView ? 'Back to Map' : 'Show Street View'}
                     </button>
 
                     <a

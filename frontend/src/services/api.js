@@ -1,4 +1,4 @@
-export const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 class ApiService {
   getAuthHeaders() {
@@ -192,7 +192,7 @@ class ApiService {
     });
   }
 
-  // Maps, Routing, Reverse Geocoding & Google Street View
+  // Maps, Routing & Reverse Geocoding
   getMapsConfig() {
     return this.request('/maps/config');
   }
@@ -211,11 +211,6 @@ class ApiService {
       mode
     }).toString();
     return this.request(`/maps/directions?${query}`);
-  }
-
-  getStreetView(lat, lng, radius = 80) {
-    const query = new URLSearchParams({ lat, lng, radius }).toString();
-    return this.request(`/maps/streetview?${query}`);
   }
 }
 

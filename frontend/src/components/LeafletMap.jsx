@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { getGoogleMapsJourneyUrl } from '../utils/mapLinks';
-import { api } from '../services/api';
 
 // Fix Leaflet's default icon paths in bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -58,7 +57,6 @@ export default function LeafletMap({
   businesses = [],
   selectedBusinessId = null,
   onSelectBusiness = () => {},
-  onOpenStreetView = null,
   userCoords = null,
   userAddress = '',
   centerCoords = { lat: 12.9260, lng: 77.5450 },
@@ -209,52 +207,11 @@ export default function LeafletMap({
             <a href="${getGoogleMapsJourneyUrl(b.latitude, b.longitude, userCoords)}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background-color: #0d9488; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none;">
               Start Journey
             </a>
-            <button type="button" data-sv-btn="${b.id}" style="flex: 1; text-align: center; background-color: #1e293b; color: #5eead4 !important; border: 1px solid #0f766e; font-weight: 700; font-size: 11px; padding: 6px 8px; border-radius: 8px; cursor: pointer;">
-              Street View
-            </button>
           </div>
-          <div data-sv-status="${b.id}" style="font-size: 10px; color: #fbbf24; margin-top: 5px; line-height: 1.3; display: none;"></div>
         </div>
       `;
 
       marker.bindPopup(popupHtml);
-
-      marker.on('popupopen', () => {
-        const popupEl = marker.getPopup()?.getElement();
-        if (!popupEl) return;
-        const svBtn = popupEl.querySelector(`[data-sv-btn="${b.id}"]`);
-        const svStatus = popupEl.querySelector(`[data-sv-status="${b.id}"]`);
-        if (!svBtn) return;
-
-        svBtn.onclick = async (e) => {
-          e.preventDefault();
-          if (onOpenStreetView) {
-            onSelectBusiness(b.id);
-            onOpenStreetView(b);
-            return;
-          }
-          svBtn.textContent = 'Checking...';
-          try {
-            const info = await api.getStreetView(b.latitude, b.longitude);
-            if (info?.available && info.google_url) {
-              svBtn.textContent = 'Street View';
-              window.open(info.google_url, '_blank', 'noopener,noreferrer');
-            } else {
-              svBtn.textContent = 'Street View';
-              if (svStatus) {
-                svStatus.textContent = info?.message || 'Street View is not available for this location.';
-                svStatus.style.display = 'block';
-              }
-            }
-          } catch {
-            svBtn.textContent = 'Street View';
-            if (svStatus) {
-              svStatus.textContent = 'Unable to verify Street View coverage right now.';
-              svStatus.style.display = 'block';
-            }
-          }
-        };
-      });
 
       marker.on('click', () => {
         onSelectBusiness(b.id);
